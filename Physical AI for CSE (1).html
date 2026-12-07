@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physical AI for CSE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a briefing to deans, directors and HoDs, from a senior robotics engineer
+   IDEA an engineering drawing sheet: one robot, two annotation layers (robotics vs computer science)
+   PICTURE a mobile manipulator drawn on grid paper; a lens switch swaps dimension lines for data flows
+   COLOUR white paper, near-black ink, robot-safety orange for the robotics lens, electric blue for the CS lens
+   TYPE Archivo (industrial display) + Inter
+   LAYOUT laptop: title band, robot left 58% and callouts right; phone: title, robot, callouts stacked */
+:root{color-scheme:light;--bg:#fff;--ink:#10151c;--mut:#566170;--line:#dde2e8;--paper:#f4f6f8;--rob:#f2541b;--rob-t:#fff1ea;--cs:#2148ff;--cs-t:#edf1ff;--u1:#2148ff;--u2:#11a0c4;--u3:#121c5e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800;text-wrap:balance;max-width:24ch}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 12px}
+a{color:var(--cs)}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:17px;color:var(--mut);max-width:68ch;margin-top:12px}
+.paper{background:var(--paper)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.tr{background:var(--rob-t);color:#a8360b}.tc{background:var(--cs-t);color:#1435c4}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cs);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px max(5vw,16px)}
+.brand{font-family:Archivo,Inter,system-ui,sans-serif;font-weight:800;font-size:17px;white-space:nowrap}
+.brand b{color:var(--rob)}.brand i{font-style:normal;color:var(--cs)}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.links a{flex:none;text-decoration:none;color:var(--mut);font-size:14px;font-weight:500;padding:8px 9px;border-radius:8px}
+.links a.on,.links a:hover{color:var(--ink);background:var(--paper)}
+.fs{flex:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:14px;font-weight:600}
+.prog{height:3px;background:linear-gradient(90deg,var(--rob),var(--cs));width:0;transition:width .2s}
+@media(max-width:700px){.fs{display:none}}
+</style>
+<nav class="nav" aria-label="Sections">
+  <div class="in">
+    <div class="brand"><b>Physical</b> <i>AI</i> · 25ECSE601</div>
+    <div class="links" id="links">
+      <a href="#lens">Two lenses</a><a href="#compare">How they think</a><a href="#scenarios">Same problem</a><a href="#test">The test</a><a href="#stack">The stack</a><a href="#syllabus">Syllabus</a><a href="#labs">Labs</a><a href="#project">Project</a><a href="#benchmarks">Benchmarks</a><a href="#decision">Decision</a>
+    </div>
+    <button class="fs" id="fsBtn" type="button">Present ⤢</button>
+  </div>
+  <div class="prog" id="prog"></div>
+</nav>
+
+<style>
+.hero{background-color:#fff;background-image:linear-gradient(#eef1f5 1px,transparent 1px),linear-gradient(90deg,#eef1f5 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(34px,4.6vw,56px);font-weight:800;max-width:24ch;text-wrap:balance}
+.hero h1 .r{color:var(--rob)}.hero h1 .c{color:var(--cs)}
+.by{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:16px;font-size:14px;color:var(--mut)}
+.by strong{color:var(--ink)}
+.switch{display:inline-flex;flex-wrap:wrap;background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:4px;gap:4px;margin:18px 0 16px}
+.switch button{border:0;background:transparent;border-radius:9px;padding:10px 16px;font-weight:600;font-size:15px;min-height:44px}
+.switch button[aria-pressed=true].br{background:var(--rob);color:#fff}
+.switch button[aria-pressed=true].bc{background:var(--cs);color:#fff}
+.lensgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.sheet{background:#fff;border:1.5px solid var(--ink);border-radius:6px;position:relative}
+.sheet svg{display:block;width:100%;height:auto}
+.tblock{display:flex;border-top:1.5px solid var(--ink);font-size:13px}
+.tblock div{padding:7px 12px;border-right:1px solid var(--ink)}
+.tblock div:last-child{border-right:0;margin-left:auto}
+.calls{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.calls li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:var(--rob);transition:background .3s}
+.calls b{display:block;font-size:15px}
+.calls span{font-size:14.5px;color:var(--mut)}
+.cs-txt,.cs-only{display:none}
+.L-cs .rob-txt,.L-cs .rob-only{display:none}
+.L-cs .cs-txt{display:inline}.L-cs .cs-only{display:inline}
+.L-cs .num{background:var(--cs)}
+.verdict{margin-top:14px;font-family:Archivo,Inter,system-ui,sans-serif;font-weight:700;font-size:20px;line-height:1.25}
+.verdict .rob-txt{color:var(--rob)}.verdict .cs-txt{color:var(--cs)}
+.flow{stroke-dasharray:6 7;animation:dash 1.1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+@media(max-width:860px){.lensgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero" id="lens">
+  <div class="wrap L-rob" id="lensRoot">
+    <h1>Same robot. <span class="r">Two engineers.</span> <span class="c">Two different courses.</span></h1>
+    <p class="lede">A robotics engineer asks whether the machine will move correctly. A computer scientist asks whether it will decide correctly. A Physical AI course for CSE students has to be built around the second question. Switch the lens to see the difference on one robot.</p>
+    <div class="by"><span>A view from the robotics side: <strong>Dr. Rakesh P. Tapaskar</strong>, Associate Professor, Automation &amp; Robotics, and Director, Center for Automation and Robotics Research (CARR Lab)</span></div>
+    <div class="switch" role="group" aria-label="Choose lens">
+      <button type="button" class="br" id="bRob" aria-pressed="true">Robotics engineer's lens</button>
+      <button type="button" class="bc" id="bCs" aria-pressed="false">Computer scientist's lens</button>
+    </div>
+    <div class="lensgrid">
+      <div class="sheet">
+        <svg viewBox="0 0 640 440" role="img" aria-label="Mobile manipulator robot picking a parcel from a shelf, annotated with the selected lens">
+          <defs>
+            <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f7"/><stop offset="1" stop-color="#c9d2de"/></linearGradient>
+            <linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fafbfd"/><stop offset="1" stop-color="#bcc6d3"/></linearGradient>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2541b"/></marker>
+            <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2148ff"/></marker>
+          </defs>
+          <line x1="20" y1="404" x2="620" y2="404" stroke="#10151c" stroke-width="1.5"/>
+          <g stroke="#10151c" stroke-width="1.4" fill="none">
+            <rect x="452" y="110" width="160" height="294" fill="#fbfcfd"/>
+            <line x1="452" y1="190" x2="612" y2="190"/><line x1="452" y1="272" x2="612" y2="272"/><line x1="452" y1="350" x2="612" y2="350"/>
+          </g>
+          <g stroke="#10151c" stroke-width="1.2">
+            <rect x="540" y="156" width="46" height="34" fill="#e8d3b3"/><rect x="560" y="316" width="40" height="34" fill="#e8d3b3"/><rect x="470" y="318" width="52" height="32" fill="#d9c09a"/>
+            <rect x="462" y="226" width="54" height="46" fill="#e8d3b3"/><line x1="462" y1="240" x2="516" y2="240" stroke-width=".8"/>
+          </g>
+          <text x="532" y="420" font-size="12" text-anchor="middle" fill="#566170" font-family="Inter">shelf B</text>
+          <ellipse cx="215" cy="406" rx="150" ry="7" fill="#10151c" opacity=".12"/>
+          <rect x="84" y="296" width="262" height="72" rx="14" fill="url(#gb)" stroke="#10151c" stroke-width="1.6"/>
+          <line x1="96" y1="302" x2="334" y2="302" stroke="#fff" stroke-width="2" opacity=".8"/>
+          <circle cx="132" cy="376" r="28" fill="#2a3038" stroke="#10151c" stroke-width="1.5"/><circle cx="132" cy="376" r="10" fill="#9aa5b3"/>
+          <circle cx="298" cy="376" r="28" fill="#2a3038" stroke="#10151c" stroke-width="1.5"/><circle cx="298" cy="376" r="10" fill="#9aa5b3"/>
+          <rect x="198" y="276" width="56" height="22" rx="3" fill="#2b3442" stroke="#10151c" stroke-width="1.2"/>
+          <rect x="204" y="282" width="20" height="4" fill="#59f0a8"/><rect x="204" y="289" width="30" height="3" fill="#7d8796"/>
+          <rect x="150" y="146" width="16" height="152" fill="url(#ga)" stroke="#10151c" stroke-width="1.3"/>
+          <rect x="140" y="120" width="36" height="22" rx="3" fill="#2a3038" stroke="#10151c" stroke-width="1.3"/>
+          <ellipse cx="158" cy="120" rx="18" ry="5" fill="#4a5361" stroke="#10151c" stroke-width="1.2"/>
+          <rect x="166" y="176" width="46" height="26" rx="5" fill="#2a3038" stroke="#10151c" stroke-width="1.3"/>
+          <circle cx="200" cy="189" r="8" fill="#0d1117" stroke="#9aa5b3" stroke-width="2"/><circle cx="197" cy="186" r="2" fill="#fff"/>
+          <g stroke="#10151c" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M262 296 L254 280 L286 280 L278 296Z" fill="url(#ga)"/>
+            <path d="M262 284 L306 192 L330 202 L284 292Z" fill="url(#ga)"/>
+            <path d="M310 188 L406 222 L398 244 L304 210Z" fill="url(#ga)"/>
+            <circle cx="270" cy="286" r="12" fill="#c9d2de"/><circle cx="318" cy="199" r="12" fill="#c9d2de"/><circle cx="404" cy="233" r="10" fill="#c9d2de"/>
+            <path d="M410 224 L466 224 L466 230 L418 230 L418 240 L466 240 L466 246 L410 246Z" fill="#7d8796"/>
+          </g>
+          <g class="rob-only" font-family="Inter" font-size="12" fill="#f2541b">
+            <line x1="270" y1="286" x2="318" y2="199" stroke="#f2541b" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <text x="246" y="240">L₁</text>
+            <text x="352" y="196">L₂</text>
+            <path d="M296 286 A26 26 0 0 0 282 263" fill="none" stroke="#f2541b" stroke-width="1.5"/><text x="300" y="268">θ₁</text>
+            <path d="M342 199 A24 24 0 0 0 336 184" fill="none" stroke="#f2541b" stroke-width="1.5"/><text x="344" y="178">θ₂</text>
+            <line x1="132" y1="425" x2="298" y2="425" stroke="#f2541b" stroke-width="1.2" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="215" y="438" text-anchor="middle">track width b</text>
+            <path d="M92 376 A40 40 0 0 1 112 342" fill="none" stroke="#f2541b" stroke-width="1.5" marker-end="url(#ar)"/><text x="40" y="350">τ, ω</text>
+            <text x="40" y="250">PID: Kp Ki Kd</text>
+            <path d="M440 206 L440 222" stroke="#f2541b" stroke-width="1.5" marker-end="url(#ar)"/><path d="M440 264 L440 248" stroke="#f2541b" stroke-width="1.5" marker-end="url(#ar)"/><text x="462" y="294">F grip, μ</text>
+          </g>
+          <g class="cs-only" font-family="Inter" font-size="12" fill="#2148ff">
+            <path class="flow" d="M200 202 C200 240 226 250 226 276" fill="none" stroke="#2148ff" stroke-width="2"/>
+            <path class="flow" d="M176 132 C230 140 236 230 236 276" fill="none" stroke="#2148ff" stroke-width="2"/>
+            <path class="flow" d="M254 290 C270 330 230 350 150 352" fill="none" stroke="#2148ff" stroke-width="2" marker-end="url(#ab)"/>
+            <path class="flow" d="M254 282 C300 270 330 240 340 212" fill="none" stroke="#2148ff" stroke-width="2" marker-end="url(#ab)"/>
+            <text x="24" y="222">image 640×480×3</text><text x="24" y="238">@ 30 Hz</text>
+            <text x="190" y="108">scan[360] @10 Hz</text>
+            <text x="100" y="340">cmd_vel {v, ω}</text>
+            <text x="348" y="272">joint targets q*</text>
+            <text x="462" y="294">p(success)=0.82</text>
+          </g>
+          <g font-family="Inter" font-size="13">
+            <path d="M24 34 h178 a8 8 0 0 1 8 8 v34 a8 8 0 0 1 -8 8 h-120 l-14 14 v-14 h-44 a8 8 0 0 1 -8 -8 v-34 a8 8 0 0 1 8 -8z" fill="#fff" stroke="#10151c" stroke-width="1.3"/>
+            <text x="34" y="56" fill="#10151c">"Bring parcel B2</text><text x="34" y="74" fill="#10151c">to dispatch bay 1"</text>
+          </g>
+          <g font-family="Inter" font-weight="700" font-size="13" fill="#fff" text-anchor="middle">
+            <g class="mk"><circle cx="200" cy="160" r="12"/><text x="200" y="165">1</text></g>
+            <g class="mk"><circle cx="190" cy="124" r="12"/><text x="190" y="129">2</text></g>
+            <g class="mk"><circle cx="318" cy="170" r="12"/><text x="318" y="175">3</text></g>
+            <g class="mk"><circle cx="420" cy="204" r="12"/><text x="420" y="209">4</text></g>
+            <g class="mk"><circle cx="132" cy="376" r="12"/><text x="132" y="381">5</text></g>
+            <g class="mk"><circle cx="226" cy="262" r="12"/><text x="226" y="267">6</text></g>
+            <g class="mk"><circle cx="210" cy="36" r="12"/><text x="210" y="41">7</text></g>
+          </g>
+        </svg>
+        <div class="tblock"><div>Sheet: Mobile manipulator, warehouse cell</div><div><span class="rob-txt">Layer: mechanics &amp; control</span><span class="cs-txt">Layer: data, models &amp; software</span></div></div>
+      </div>
+      <div>
+        <ol class="calls">
+          <li><div class="num">1</div><div><b>Camera</b><span class="rob-txt">Lens, focal length, mounting angle, exposure and lighting.</span><span class="cs-txt">A tensor stream at 30 Hz feeding a detector, a tracker and an open-vocabulary model.</span></div></li>
+          <li><div class="num">2</div><div><b>LiDAR</b><span class="rob-txt">Time-of-flight ranging, angular resolution, mounting height.</span><span class="cs-txt">360 ranges per scan becomes an occupancy grid, a k-d tree and the input to a particle filter.</span></div></li>
+          <li><div class="num">3</div><div><b>Arm</b><span class="rob-txt">Degrees of freedom, link lengths, joint torque, inverse-kinematics derivation.</span><span class="cs-txt">A joint-target API driven by a policy learned from 50 demonstrations (ACT, diffusion or VLA).</span></div></li>
+          <li><div class="num">4</div><div><b>Gripper and parcel</b><span class="rob-txt">Grip force, friction, compliance, payload.</span><span class="cs-txt">Grasp success is a prediction; it is measured as a success rate over seeds and unseen objects.</span></div></li>
+          <li><div class="num">5</div><div><b>Wheels</b><span class="rob-txt">Differential-drive kinematics, motor sizing, PID gain tuning.</span><span class="cs-txt">A velocity command {v, ω}; the interesting part is the A* or RRT planner that chooses it.</span></div></li>
+          <li><div class="num">6</div><div><b>Onboard computer</b><span class="rob-txt">Power budget, wiring, real-time motor controller.</span><span class="cs-txt">A ROS 2 graph with QoS, a latency budget and an INT8 model running on a Jetson.</span></div></li>
+          <li><div class="num">7</div><div><b>The order</b><span class="rob-txt">Operator panel with fixed buttons, interlocks and an emergency stop.</span><span class="cs-txt">An LLM planner turns words into validated tool calls and refuses unsafe ones.</span></div></li>
+        </ol>
+        <p class="verdict"><span class="rob-txt">The robotics engineer makes the body move precisely.</span><span class="cs-txt">The computer scientist makes the system perceive, decide and learn.</span></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.cmp{width:100%;border-collapse:collapse;margin-top:28px;font-size:15.5px}
+.cmp th,.cmp td{text-align:left;padding:14px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{font-family:Archivo,Inter,system-ui,sans-serif;font-size:17px;border-bottom:2px solid var(--ink)}
+.cmp thead th:nth-child(2){color:var(--rob)}.cmp thead th:nth-child(3){color:var(--cs)}
+.cmp tbody th{font-weight:600;width:18%;color:var(--mut);font-size:14.5px}
+.cmp td:nth-child(2){border-left:4px solid var(--rob-t)}.cmp td:nth-child(3){border-left:4px solid var(--cs-t)}
+.cmp tbody tr:hover td{background:#fafbfc}
+.note{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.note div{border-radius:12px;padding:18px 20px}
+@media(max-width:700px){.cmp thead{display:none}.cmp tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}.cmp th,.cmp td{border:0;padding:4px 0}.cmp tbody th{width:auto;color:var(--ink)}.cmp td::before{content:attr(data-l);display:block;font-size:13px;font-weight:600}.cmp td:nth-child(2)::before{color:var(--rob)}.cmp td:nth-child(3)::before{color:var(--cs)}.cmp td{border-left:0!important}.note{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="compare">
+  <div class="wrap">
+    <h2>Two disciplines, two ways of thinking about one machine</h2>
+    <p class="lede">Neither lens is wrong, and a Physical AI product needs both. The difference is which one a degree programme should take deep. This is what the drafts were mixing up.</p>
+    <table class="cmp">
+      <thead><tr><th></th><th>Robotics engineer</th><th>Computer science engineer</th></tr></thead>
+      <tbody>
+        <tr><th>First question</th><td data-l="Robotics engineer">How does the machine move, and is it stable?</td><td data-l="CS engineer">How is the world represented, and what should the agent do next?</td></tr>
+        <tr><th>Unit of thinking</th><td data-l="Robotics engineer">Forces, torques, signals, circuits</td><td data-l="CS engineer">Data structures, algorithms, models, programs</td></tr>
+        <tr><th>Core mathematics</th><td data-l="Robotics engineer">Kinematics, dynamics, control theory, transfer functions</td><td data-l="CS engineer">Linear algebra, probability, optimisation, graphs, learning theory</td></tr>
+        <tr><th>What failure looks like</th><td data-l="Robotics engineer">Overshoot, vibration, wheel slip, overheating</td><td data-l="CS engineer">Wrong belief, bad plan, distribution shift, latency spike, hallucinated command</td></tr>
+        <tr><th>Everyday tools</th><td data-l="Robotics engineer">CAD, MATLAB/Simulink, oscilloscope, PLC, motor drivers</td><td data-l="CS engineer">Python, PyTorch, ROS 2, simulators, Git, CI, edge runtimes</td></tr>
+        <tr><th>Success is measured as</th><td data-l="Robotics engineer">Tracking error, settling time, repeatability in millimetres</td><td data-l="CS engineer">Task success rate, p99 latency, generalisation to unseen objects, test coverage</td></tr>
+        <tr><th>What makes it scale</th><td data-l="Robotics engineer">Better hardware, tighter tolerances</td><td data-l="CS engineer">Data, compute and software reuse: one policy across many robots</td></tr>
+        <tr><th>Career roles</th><td data-l="Robotics engineer">Robot design, controls, integration, commissioning</td><td data-l="CS engineer">Robot software, perception and ML, autonomy, embodied-AI research, edge AI</td></tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <div style="background:var(--rob-t)"><h3 style="color:#a8360b">What the drafts did</h3><p style="margin:8px 0 0">Taught CSE students how the body works: motor drivers, PWM, MEMS sensor physics, filter design, controller tuning, kinematics derivations. Useful, but it is the robotics programme's core, delivered to the wrong audience.</p></div>
+      <div style="background:var(--cs-t)"><h3 style="color:#1435c4">What CSE needs</h3><p style="margin:8px 0 0">The robot as a clean API, and depth in what sits above it: representations, estimation, search, learning, foundation models, and the systems engineering that keeps it reliable.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 18px}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;font-weight:600;font-size:15px;min-height:44px;text-align:left}
+.tabs button[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.pane{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pane.on{display:grid}
+.ans{background:#fff;border-radius:14px;padding:22px;border:1px solid var(--line)}
+.ans h3{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.ans ol{margin:0;padding-left:20px}.ans li{margin-bottom:6px}
+.ans.r{border-top:5px solid var(--rob)}.ans.c{border-top:5px solid var(--cs)}
+.ans .k{margin-top:12px;font-size:14px;color:var(--mut)}
+@media(max-width:700px){.pane{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band paper" id="scenarios">
+  <div class="wrap">
+    <h2>Give both engineers the same problem and they solve different things</h2>
+    <p class="lede">Four everyday situations from a warehouse robot. Pick one and compare the first instinct of each discipline.</p>
+    <div class="tabs" role="tablist" id="scTabs">
+      <button role="tab" aria-selected="true" data-p="s1">It drifts 20 cm off its path</button>
+      <button role="tab" aria-selected="false" data-p="s2">Pick an object it has never seen</button>
+      <button role="tab" aria-selected="false" data-p="s3">Take an order in plain language</button>
+      <button role="tab" aria-selected="false" data-p="s4">Run it on a ₹30,000 board</button>
+    </div>
+    <div class="pane on" id="s1">
+      <div class="ans r"><h3><span class="tag tr">Robotics</span>Fix the body</h3><ol><li>Check wheel slip and tyre wear.</li><li>Recalibrate encoders and wheel radius.</li><li>Retune the PID gains of the drive loop.</li><li>Inspect the motor driver and battery sag.</li></ol><p class="k">Tools: oscilloscope, step response, Ziegler–Nichols.</p></div>
+      <div class="ans c"><h3><span class="tag tc">Computer science</span>Fix the belief</h3><ol><li>Replay the recorded log to reproduce the drift.</li><li>Fuse odometry with LiDAR in a particle filter.</li><li>Replan with A* on the corrected pose.</li><li>Add a runtime monitor that stops the robot when uncertainty grows.</li></ol><p class="k">Taught in Ch 4, Ch 5, Ch 8 · Labs 6 and 7.</p></div>
+    </div>
+    <div class="pane" id="s2">
+      <div class="ans r"><h3><span class="tag tr">Robotics</span>Design the grasp</h3><ol><li>Design a compliant gripper for the object family.</li><li>Compute inverse kinematics for the grasp pose.</li><li>Tune force control to avoid crushing.</li></ol><p class="k">Tools: CAD, kinematics, force sensing.</p></div>
+      <div class="ans c"><h3><span class="tag tc">Computer science</span>Learn the grasp</h3><ol><li>Find it with an open-vocabulary detector.</li><li>Recover its pose from the point cloud.</li><li>Execute an imitation-learned or VLA policy.</li><li>Report success over 20 trials on unseen objects.</li></ol><p class="k">Taught in Ch 3, Ch 6, Ch 7 · Labs 4, 5 and 9.</p></div>
+    </div>
+    <div class="pane" id="s3">
+      <div class="ans r"><h3><span class="tag tr">Robotics</span>Constrain the input</h3><ol><li>Operator panel with fixed buttons.</li><li>Hard-wired interlocks.</li><li>Emergency-stop circuit.</li></ol><p class="k">Safety lives in the hardware.</p></div>
+      <div class="ans c"><h3><span class="tag tc">Computer science</span>Ground the language</h3><ol><li>An LLM planner splits the order into tool calls.</li><li>Every call is checked against a schema and preconditions.</li><li>Unsafe or unsupported requests are refused.</li><li>A human confirms before the robot moves.</li></ol><p class="k">Taught in Ch 7 · Lab 10. Builds on the same-semester LLM and agentic-AI courses.</p></div>
+    </div>
+    <div class="pane" id="s4">
+      <div class="ans r"><h3><span class="tag tr">Robotics</span>Size the hardware</h3><ol><li>Pick the controller and compute board.</li><li>Work out the power budget.</li><li>Design for heat.</li></ol><p class="k">Tools: datasheets, thermal design.</p></div>
+      <div class="ans c"><h3><span class="tag tc">Computer science</span>Shrink the model</h3><ol><li>Export to ONNX and quantise to INT8.</li><li>Compile with TensorRT and profile.</li><li>Fit the whole loop inside a latency budget.</li><li>Decide what runs on the edge and what in the cloud.</li></ol><p class="k">Taught in Ch 8 · Lab 11.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.qbox{margin-top:24px;border:2px solid var(--ink);border-radius:14px;padding:20px 24px;font-family:Archivo,Inter,system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.4vw,26px);line-height:1.25;max-width:880px}
+.bins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+.bin{border-radius:14px;padding:16px;border:1px solid var(--line);background:#fff}
+.bin h3{font-size:17px;margin-bottom:4px}.bin p{font-size:13.5px;color:var(--mut);margin-bottom:10px}
+.chip{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 11px;margin-bottom:7px;font-size:14px;font-weight:500;min-height:44px}
+.chip:hover,.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.b1{border-top:5px solid #9aa5b3}.b2{border-top:5px solid var(--rob)}.b3{border-top:5px solid #11a0c4}.b4{border-top:5px solid var(--cs)}
+.detail{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:12px;align-items:center;background:var(--paper);border-radius:14px;padding:18px 22px}
+.detail .ar{font-size:26px;text-align:center;color:var(--mut)}
+.detail small{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.detail div:first-child strong{color:#a8360b}.detail div:last-child strong{color:#1435c4}
+@media(max-width:900px){.bins{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.bins{grid-template-columns:minmax(0,1fr)}.detail{grid-template-columns:minmax(0,1fr)}.detail .ar{transform:rotate(90deg)}}
+</style>
+<section class="band" id="test">
+  <div class="wrap">
+    <h2>One question decided every topic</h2>
+    <div class="qbox">Does a computer scientist need this to build, reason about or improve the intelligence of the system?</div>
+    <p class="lede">If a topic explains how the body works, it went behind an API or out. If it is an algorithm, a representation, a learning method or a systems property, it is taught in depth and coded by the student. Tap any topic from the drafts to see where it went.</p>
+    <div class="bins" id="bins">
+      <div class="bin b1"><h3>Hidden behind an API</h3><p>Students call it; they do not build it.</p>
+        <button class="chip" data-f="Differential-drive kinematics" data-t="A velocity command {v, ω} sent to the robot API" data-c="Ch 1">Differential-drive kinematics</button>
+        <button class="chip" data-f="PID and Ziegler–Nichols tuning" data-t="Feedback control taught once, as an algorithm" data-c="Ch 1">PID and Ziegler–Nichols tuning</button>
+        <button class="chip" data-f="H-bridge, PWM, motor drivers" data-t="Actuators as command APIs; no wiring" data-c="Ch 1">H-bridge, PWM, motor drivers</button>
+      </div>
+      <div class="bin b2"><h3>Dropped</h3><p>Belongs to the robotics and ECE programmes.</p>
+        <button class="chip" data-f="MEMS sensor physics, Allan variance" data-t="Sensors as noisy, timestamped data streams; noise as a probability distribution" data-c="Ch 1, Ch 4">MEMS physics, Allan variance</button>
+        <button class="chip" data-f="FIR/IIR filter design, DFT/STFT" data-t="Bayes, Kalman and particle filters as inference algorithms" data-c="Ch 4">FIR/IIR filter design</button>
+        <button class="chip" data-f="ISO 10218, emergency-stop circuits" data-t="Runtime monitors, safety shields, validated LLM commands, SROS2 security" data-c="Ch 7, Ch 8">ISO 10218, e-stop circuits</button>
+      </div>
+      <div class="bin b3"><h3>Re-framed</h3><p>Same topic, taught as computer science.</p>
+        <button class="chip" data-f="Forward and inverse kinematics derivations" data-t="Transforms as linear algebra; the kinematic tree as a data structure; IK as optimisation" data-c="Ch 2">FK/IK derivations</button>
+        <button class="chip" data-f="AMCL and SLAM Toolbox configuration" data-t="Students implement Monte Carlo localisation; SLAM as graph optimisation" data-c="Ch 4">AMCL, SLAM Toolbox</button>
+        <button class="chip" data-f="Nav2 costmap tuning" data-t="Students implement A* and RRT; Nav2 used as a behaviour-tree pipeline" data-c="Ch 5">Nav2 costmap tuning</button>
+        <button class="chip" data-f="ESP32 wiring and micro-ROS" data-t="ROS 2 as a distributed publish-subscribe system: QoS, latency, replay" data-c="Ch 1">ESP32, micro-ROS</button>
+      </div>
+      <div class="bin b4"><h3>Added</h3><p>Missing from every draft; core to CS.</p>
+        <button class="chip" data-f="Not in any draft" data-t="Spatial data structures: k-d trees, octrees, scene graphs, with query complexity" data-c="Ch 2">Spatial data structures</button>
+        <button class="chip" data-f="Not in any draft" data-t="Sampling-based planning (PRM, RRT, RRT*), behaviour trees and PDDL" data-c="Ch 5">PRM/RRT, behaviour trees, PDDL</button>
+        <button class="chip" data-f="Not in any draft" data-t="DAgger, GPU-parallel simulation, VLA action tokenisation, world models" data-c="Ch 6, Ch 7">DAgger, VLAs, world models</button>
+        <button class="chip" data-f="Not in any draft" data-t="Testing on recorded logs, simulation-in-the-loop CI, MLOps, security" data-c="Ch 8">Testing, CI, MLOps, security</button>
+      </div>
+    </div>
+    <div class="detail" id="detail" aria-live="polite">
+      <div><small>In the drafts</small><strong id="dF">Differential-drive kinematics</strong></div>
+      <div class="ar">→</div>
+      <div><small>In the CSE syllabus · <span id="dC">Ch 1</span></small><strong id="dT">A velocity command {v, ω} sent to the robot API</strong></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.stk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.layers{display:grid;gap:7px}
+.layer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:1.5px solid transparent;border-radius:11px;padding:13px 16px;min-height:56px;color:var(--ink)}
+.layer b{font-family:Archivo,Inter,system-ui,sans-serif;font-size:17px}.layer em{font-style:normal;font-size:13px;font-weight:600;color:var(--u3)}
+.layer[aria-pressed=true]{border-color:var(--ink);transform:translateX(6px)}
+.layer{transition:transform .2s}
+.lp{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;position:sticky;top:84px}
+.lp h3{font-size:22px;margin-bottom:6px}
+.lp ul{padding-left:18px;margin:10px 0}
+.lp .lab{background:var(--cs-t);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.side{margin-top:10px;border:1.5px dashed #9aa5b3;border-radius:11px;padding:12px 16px;font-size:14.5px;color:var(--mut)}
+@media(max-width:820px){.stk{grid-template-columns:minmax(0,1fr)}.lp{position:static}}
+</style>
+<section class="band paper" id="stack">
+  <div class="wrap">
+    <h2>What a CSE student actually builds: Physical AI as a computing stack</h2>
+    <p class="lede">The robot sits at the bottom as an API, simulated or real. Every layer above it is software that a CSE graduate designs, trains, tests and deploys. Tap a layer.</p>
+    <div class="stk">
+      <div>
+        <div class="layers" id="layers"></div>
+        <div class="side"><strong style="color:var(--ink)">Cutting across every layer (Ch 8):</strong> end-to-end latency, edge deployment, testing on logs, runtime safety monitors, security and privacy.</div>
+      </div>
+      <div class="lp" id="lp" aria-live="polite"><h3 id="lpT"></h3><p id="lpD" style="color:var(--mut)"></p><ul id="lpL"></ul><div class="lab" id="lpLab"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.course{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:26px}
+.course div{background:#fff;padding:14px 16px}
+.course small{display:block;font-size:13px;color:var(--mut)}
+.course strong{font-family:Archivo,Inter,system-ui,sans-serif;font-size:22px;white-space:nowrap}
+.hours{margin-top:26px}
+.hbar{display:flex;height:48px;border-radius:10px;overflow:hidden}
+.hbar div{display:flex;align-items:center;padding:0 14px;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden}
+.hk{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:6px}
+.units{display:grid;gap:26px;margin-top:30px}
+.uh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.uh h3{font-size:22px}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.ch{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:#fff}
+.ch header{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px}
+.ch h4{margin:0;font-family:Archivo,Inter,system-ui,sans-serif;font-size:18px;line-height:1.2}
+.ch .h{font-weight:700;white-space:nowrap;font-size:14px}
+.ch ul{margin:0;padding-left:18px;font-size:14.5px;color:#2d3540}
+.ch li{margin-bottom:3px}
+.clo{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.clo div{border-left:4px solid var(--cs);background:var(--cs-t);border-radius:0 10px 10px 0;padding:12px 14px;font-size:14.5px}
+.clo b{display:block;font-family:Archivo,Inter,system-ui,sans-serif;font-size:15px;margin-bottom:3px}
+</style>
+<section class="band" id="syllabus">
+  <div class="wrap">
+    <h2>The proposed syllabus: 25ECSE601 Physical AI, built for computer scientists</h2>
+    <p class="lede">Eight chapters in three units, in the KLE Tech chapter-wise format. No background in mechanics, electronics or control is assumed; it builds on data structures, probability, machine learning and the same-semester courses on LLMs, diffusion models, RAG and agentic AI.</p>
+    <div class="course">
+      <div><small>Course code</small><strong>25ECSE601</strong></div>
+      <div><small>Semester</small><strong>VI, B.E. CSE</strong></div>
+      <div><small>L-T-P</small><strong>2-0-1</strong></div>
+      <div><small>Credits</small><strong>3</strong></div>
+      <div><small>Theory</small><strong>30 hrs</strong></div>
+      <div><small>Lab</small><strong>14 × 2 hrs</strong></div>
+      <div><small>ISA / ESA</small><strong>50 / 50</strong></div>
+    </div>
+    <div class="hours">
+      <div class="hbar"><div style="width:40%;background:var(--u1)">Unit I · 12 hrs</div><div style="width:40%;background:var(--u2)">Unit II · 12 hrs</div><div style="width:20%;background:var(--u3)">Unit III · 6</div></div>
+      <div class="hk"><span>Represent and perceive</span><span>Estimate, plan, learn</span><span>Foundation models, systems</span></div>
+    </div>
+    <div class="units" id="units"></div>
+    <h3 style="margin-top:34px;font-size:22px">Course learning objectives: students will be able to</h3>
+    <div class="clo">
+      <div><b>CLO 1 · Model</b>Frame a physical task as an agent–environment problem (POMDP) and implement it as a distributed system on ROS 2 and a simulator.</div>
+      <div><b>CLO 2 · Represent and perceive</b>Use transforms and spatial data structures, and build learning-based perception that localises objects in the robot's frame.</div>
+      <div><b>CLO 3 · Estimate and plan</b>Implement probabilistic estimation and search- and sampling-based planners, and compose them with behaviour trees.</div>
+      <div><b>CLO 4 · Learn</b>Train and evaluate RL and imitation-learning policies in simulation, and explain the reality gap.</div>
+      <div><b>CLO 5 · Integrate and deploy</b>Use VLM, LLM and VLA models as validated planners, and benchmark models on edge hardware against latency and safety targets.</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:26px}
+.slot{border:0;border-radius:8px;min-height:64px;color:#fff;font-weight:700;font-size:15px;display:flex;flex-direction:column;justify-content:space-between;padding:8px 6px;text-align:left}
+.slot small{font-weight:500;font-size:11.5px;opacity:.9;line-height:1.2}
+.slot[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.labd{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.labd h3{font-size:20px;margin-bottom:6px}
+.labd .meta{display:flex;flex-wrap:wrap;gap:6px;align-content:start;justify-content:flex-end}
+.labl{margin-top:20px;columns:2 360px;column-gap:28px;font-size:14.5px}
+.labl div{break-inside:avoid;padding:8px 0;border-bottom:1px solid var(--line)}
+.labl b{font-family:Archivo}
+@media(max-width:700px){.strip{grid-template-columns:repeat(7,minmax(0,1fr))}.slot small{display:none}.labd{grid-template-columns:minmax(0,1fr)}.labd .meta{justify-content:flex-start}}
+</style>
+<section class="band paper" id="labs">
+  <div class="wrap">
+    <h2>Fourteen lab slots: every experiment is code with a measurable result</h2>
+    <p class="lede">Simulation first on student laptops and the department's GPU machines. Shared robots, arms and Jetson boards are used only for short validation runs, and every experiment has a simulation-only path, so a hardware fault never blocks a class. Tap a slot.</p>
+    <div class="strip" id="strip"></div>
+    <div class="labd" id="labd" aria-live="polite"><div><h3 id="lbT"></h3><p id="lbD" style="margin:0;color:#2d3540"></p></div><div class="meta" id="lbM"></div></div>
+    <div class="labl" id="labl"></div>
+    <p style="font-size:14px;color:var(--mut);margin-top:16px">Software, all open source: Ubuntu 24.04, ROS 2 Jazzy, Gazebo Harmonic, MuJoCo, Gymnasium, PyTorch, OpenCV, Open3D, Stable-Baselines3, LeRobot, py_trees, ONNX Runtime, TensorRT.</p>
+  </div>
+</section>
+
+<style>
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:28px;position:relative}
+.st{position:relative;padding:18px 12px 16px;text-align:center}
+.st::before{content:"";position:absolute;left:0;right:0;top:46px;height:4px;background:var(--cs)}
+.st:first-child::before{left:50%}.st:last-child::before{right:50%}
+.dot{position:relative;width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:#fff;border:4px solid var(--cs);display:grid;place-items:center;font-family:Archivo,Inter,system-ui,sans-serif;font-weight:800;color:var(--cs);font-size:15px}
+.st b{display:block;font-family:Archivo,Inter,system-ui,sans-serif;font-size:16px}
+.st span{font-size:13.5px;color:var(--mut);display:block}
+.st .tag{margin-top:8px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:22px}
+.pgrid>div{border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.pgrid ul{margin:6px 0 0;padding-left:18px}
+.ms{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin-top:6px}
+.ms b{white-space:nowrap;color:var(--cs)}
+@media(max-width:820px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}.st::before{display:none}.pgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="project">
+  <div class="wrap">
+    <h2>Course project: a mini-warehouse fetch agent that uses every chapter</h2>
+    <p class="lede">Teams of three to four build one agent that takes an order in plain language, finds the parcel and delivers it, in simulation, with an optional run at the shared robot station. Crop-row scouting and mock ward delivery are allowed alternatives, in simulation only, with no patient data.</p>
+    <div class="pipe">
+      <div class="st"><div class="dot">1</div><b>Understand</b><span>LLM planner, validated tool calls</span><span class="tag tc">Ch 7</span></div>
+      <div class="st"><div class="dot">2</div><b>Perceive</b><span>Detect and localise the parcel</span><span class="tag tc">Ch 2–3</span></div>
+      <div class="st"><div class="dot">3</div><b>Estimate</b><span>Map and pose with uncertainty</span><span class="tag tc">Ch 4</span></div>
+      <div class="st"><div class="dot">4</div><b>Plan</b><span>Planner plus behaviour tree with recovery</span><span class="tag tc">Ch 5</span></div>
+      <div class="st"><div class="dot">5</div><b>Act</b><span>A learned RL or imitation skill</span><span class="tag tc">Ch 6</span></div>
+      <div class="st"><div class="dot">6</div><b>Prove</b><span>Edge benchmark, log-replay tests</span><span class="tag tc">Ch 8</span></div>
+    </div>
+    <div class="pgrid">
+      <div><h3>Deliverables</h3><ul><li>Git repository with continuous-integration tests</li><li>Four-page report in IEEE format</li><li>Three-minute video</li><li>Live demonstration with individual viva</li></ul></div>
+      <div><h3>Milestones and scoring</h3><div class="ms"><b>Week 6</b><span>One-page plan</span><b>Week 10</b><span>Integrated run in simulation</span><b>Week 13</b><span>Final demonstration</span></div><p style="margin:10px 0 0;font-size:14.5px;color:var(--mut)">Scored on task success rate, safety behaviour (refusals, stops, recoveries), code quality and test coverage, and each member's viva.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.bm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:26px}
+.bm a{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.bm a:hover{border-color:var(--cs)}
+.bm b{font-family:Archivo,Inter,system-ui,sans-serif;font-size:17px;color:var(--cs)}
+.bm small{display:block;font-size:13px;color:var(--mut);margin:2px 0 8px}
+.bm p{font-size:14.5px;margin:0}
+</style>
+<section class="band paper" id="benchmarks">
+  <div class="wrap">
+    <h2>Leading computer science departments already teach it this way</h2>
+    <p class="lede">The drafts were benchmarked mostly against robotics and mechanical programmes. These courses sit inside CS departments: the robot is a platform for algorithms, and the prerequisites are data structures, probability and ML, not mechanics.</p>
+    <div class="bm">
+      <a href="https://courses.cs.washington.edu/courses/cse478/26wi/" target="_blank" rel="noopener"><b>UW CSE 478 Autonomous Robotics</b><small>Paul G. Allen School of CSE · undergraduate</small><p>Requires the data-structures course CSE 332; teaches estimation, planning, control and learning through programming projects.</p></a>
+      <a href="https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/Courses/AIST4050.pdf" target="_blank" rel="noopener"><b>CUHK AIST4050 Embodied Intelligence</b><small>Computer Science and Engineering · undergraduate, new in 2026</small><p>Agents in MuJoCo, PyBullet and Isaac Gym; reinforcement and imitation learning; VLM-based planning.</p></a>
+      <a href="https://www.cs.utexas.edu/~yukez/cs391r_fall2023/" target="_blank" rel="noopener"><b>UT Austin CS 391R Robot Learning</b><small>Computer Science · graduate</small><p>The robot as an embodied agent; perception and decision making through modern machine learning.</p></a>
+      <a href="https://programsandcourses.anu.edu.au/course/COMP8620/Second%20Semester/9095" target="_blank" rel="noopener"><b>ANU COMP4620/8620 Physical AI</b><small>School of Computing · UG and PG</small><p>Team project: train an agent for a task inside an existing physics simulator.</p></a>
+      <a href="https://canvas.illinois.edu/courses/70702/assignments/syllabus" target="_blank" rel="noopener"><b>Illinois CS 498 Robotics Team Project</b><small>Siebel School of Computing · UG and PG</small><p>Simulation plus physical platforms; no prior robotics or hardware experience required.</p></a>
+      <a href="https://www.cs.cornell.edu/courses/cs4756/" target="_blank" rel="noopener"><b>Cornell CS 4756 Robot Learning</b><small>Computer Science · undergraduate</small><p>Perception, MDPs, imitation and reinforcement learning, with assignment-heavy assessment.</p></a>
+    </div>
+  </div>
+</section>
+
+<style>
+.dec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.dec>div{border:2px solid var(--ink);border-radius:14px;padding:20px}
+.dec h3{font-size:20px;margin-bottom:8px}
+.cost{margin-top:28px;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.cr{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,3fr) auto;gap:12px;align-items:center;padding:9px 0}
+.cr .tr2{position:relative;height:22px;background:var(--paper);border-radius:6px}
+.cr .rg{position:absolute;top:0;bottom:0;border-radius:6px}
+.cr span{font-size:14.5px}.cr b{white-space:nowrap;font-size:14.5px}
+.axis{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,3fr) auto;gap:12px;font-size:13px;color:var(--mut)}
+.axis div:nth-child(2){display:flex;justify-content:space-between}
+@media(max-width:820px){.dec{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.cr,.axis{grid-template-columns:minmax(0,1fr)}.axis div:first-child,.axis div:last-child{display:none}}
+</style>
+<section class="band" id="decision">
+  <div class="wrap">
+    <h2>What we ask the academic leadership to approve</h2>
+    <div class="dec">
+      <div><h3>1 · The CSE-framed syllabus</h3><p style="margin:0">Adopt 25ECSE601 Physical AI (2-0-1, 3 credits) as framed here: the robot as an API, depth in algorithms, learning and systems.</p></div>
+      <div><h3>2 · A lean, shared kit</h3><p style="margin:0">Simulation first, with shared validation stations: 2–3 ROS 2 rovers, 2 SO-101 arm pairs, 2–4 Jetson Orin Nano kits and one RGB-D camera. The ESP32 fleet and Jetson AGX Thor are deferred.</p></div>
+      <div><h3>3 · A joint teaching team</h3><p style="margin:0">CSE faculty own Chapters 2–8. Robotics faculty co-own Chapter 1 and the hardware stations. All experiments are dry-run in a two-week bootcamp before the semester.</p></div>
+    </div>
+    <div class="cost">
+      <h3>Hardware outlay, in ₹ lakh (range of quoted prices, GPU workstations excluded)</h3>
+      <div id="costs" style="margin-top:12px"></div>
+      <div class="axis"><div></div><div><span>0</span><span>4</span><span>8</span><span>12</span><span>16</span></div><div></div></div>
+      <p style="font-size:13px;color:var(--mut);margin:10px 0 0">Ranges use the unit prices from the earlier course-design draft (Indian online listings, November 2026); fresh quotations are needed before purchase.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.foot{background:var(--ink);color:#e9edf2;padding:36px max(5vw,16px)}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+.foot h3{color:#fff;font-size:20px}
+.foot p{margin:6px 0 0;font-size:14.5px;color:#c4ccd6}
+.foot a{color:#9fb4ff}
+@media(max-width:700px){.foot .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <div><h3>Dr. Rakesh P. Tapaskar</h3><p>Director, Center for Automation and Robotics Research (CARR Lab), Hubballi<br>Associate Professor, Department of Automation &amp; Robotics Engineering, KLE Technological University</p></div>
+    <div><h3>Contact</h3><p>dir_carr@kletech.ac.in<br>+91-9008065480<br><a href="https://rptapaskar.github.io" target="_blank" rel="noopener">rptapaskar.github.io</a></p><p style="margin-top:10px">Prepared for the Deans, Directors and HoDs review · December 2026</p></div>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* lens switch */
+const root=$('#lensRoot'),bR=$('#bRob'),bC=$('#bCs');
+const setLens=cs=>{root.classList.toggle('L-cs',cs);root.classList.toggle('L-rob',!cs);bC.setAttribute('aria-pressed',cs);bR.setAttribute('aria-pressed',!cs);document.querySelectorAll('.mk circle').forEach(c=>c.setAttribute('fill',cs?'#2148ff':'#f2541b'))};
+bR.onclick=()=>setLens(false);bC.onclick=()=>setLens(true);setLens(false);
+
+/* scenarios */
+const tabs=[...document.querySelectorAll('#scTabs button')];
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))});
+
+/* topic sorter */
+const chips=[...document.querySelectorAll('.chip')];
+const pick=c=>{chips.forEach(x=>x.setAttribute('aria-pressed',x===c));$('#dF').textContent=c.dataset.f;$('#dT').textContent=c.dataset.t;$('#dC').textContent=c.dataset.c};
+chips.forEach(c=>c.onclick=()=>pick(c));pick(chips[0]);
+
+/* stack */
+const L=[
+ {n:'Task and intent',c:'Ch 7',col:'#e9ecff',d:'Orders, goals and missions in natural language.',t:['Task decomposition into robot skills','Grounding words in what the robot can do','Human confirmation before motion'],lab:'Lab 10 · LLM planner that refuses unsafe orders'},
+ {n:'Foundation-model layer',c:'Ch 7',col:'#dcd6ff',d:'Large pretrained models used as perception, planners and policies.',t:['VLMs for scene questions','LLM tool calling, code-as-policy, RAG','VLA models: RT-2, OpenVLA, π0, SmolVLA','Guardrails: schema and precondition checks'],lab:'Lab 10 · VLM scene query + validated tool calls'},
+ {n:'Decision and learning',c:'Ch 5, Ch 6',col:'#cfe0ff',d:'Choosing what to do next, by search or by learning.',t:['A*, Dijkstra, PRM, RRT, RRT*','Behaviour trees, STRIPS and PDDL','PPO, reward design, DAgger','ACT and diffusion policies'],lab:'Labs 7, 8, 9 · planners, PPO, LeRobot imitation'},
+ {n:'World model and state',c:'Ch 2, Ch 4',col:'#cdeef0',d:'What the agent believes about itself and the world.',t:['Bayes, Kalman and particle filters','Monte Carlo localisation','Pose graphs and SLAM as optimisation','Occupancy grids, octrees, scene graphs'],lab:'Labs 3, 6 · transforms, KF and MCL on logs'},
+ {n:'Perception',c:'Ch 3',col:'#d6f0dd',d:'Turning pixels and points into objects with positions.',t:['Detection, tracking, segmentation','Open-vocabulary foundation vision models','RANSAC, clustering, ICP on point clouds','Confidence and failure analysis'],lab:'Labs 4, 5 · detector on a robot stream, 3D localisation'},
+ {n:'Middleware and data',c:'Ch 1',col:'#fff3c4',d:'The robot as a distributed program.',t:['ROS 2 nodes, topics, services, actions','QoS, DDS discovery, clocks','Record and replay with rosbag2 / MCAP'],lab:'Lab 2 · ROS 2 graph, QoS, latency'},
+ {n:'Robot API, simulated or real',c:'Ch 1',col:'#ffe2cf',d:'Sensors in, commands out. The body stays behind this line.',t:['Velocity and joint-target commands','MuJoCo, Gazebo and digital twins','Gymnasium reset–step interface'],lab:'Lab 1 · agent loop in a physics simulator'}];
+const lay=$('#layers');
+lay.innerHTML=L.map((l,i)=>`<button type="button" class="layer" data-i="${i}" style="background:${l.col}"><b>${esc(l.n)}</b><em>${esc(l.c)}</em></button>`).join('');
+const lb=[...lay.children];
+const showL=i=>{const l=L[i];lb.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('#lpT').textContent=l.n;$('#lpD').textContent=l.d+' Taught in '+l.c+'.';$('#lpL').innerHTML=l.t.map(x=>`<li>${esc(x)}</li>`).join('');$('#lpLab').textContent=l.lab};
+lb.forEach(b=>b.onclick=()=>showL(+b.dataset.i));showL(2);
+
+/* syllabus units */
+const U=[
+ {n:'Unit I',t:'Embodied agents, world representation and perception',h:12,c:'var(--u1)',ch:[
+  ['Ch 1 · Physical AI as a computing problem',4,['Agent–environment loop as a POMDP','What changes when software acts: latency, irreversibility, safety','Robot as API; feedback control as an algorithm','ROS 2 as a distributed system: QoS, DDS, replay','Simulators (MuJoCo, Gazebo) and the Gymnasium interface']],
+  ['Ch 2 · Representing the physical world',4,['SE(2) and SE(3) transforms, quaternions','Transform trees as graphs; URDF as a data structure','IK posed as optimisation (concept)','Occupancy grids, voxels, octrees, k-d trees','Scene graphs; memory and query complexity']],
+  ['Ch 3 · Perception for embodied agents',4,['Camera as a projection function; calibration as least squares','Detection, tracking, segmentation on robot streams','Open-vocabulary and foundation vision models','RANSAC, clustering, ICP on point clouds','Confidence calibration and failure cases']]]},
+ {n:'Unit II',t:'State estimation, planning and learning to act',h:12,c:'var(--u2)',ch:[
+  ['Ch 4 · State estimation as probabilistic inference',4,['Bayes filter: predict and update','Kalman and extended Kalman filters','Particle filter and Monte Carlo localisation','Odometry and IMU fusion','SLAM as graph optimisation; loop closure as retrieval']],
+  ['Ch 5 · Planning and decision making',4,['Configuration space, collision queries','BFS, Dijkstra, A*: heuristics, complexity','PRM, RRT, RRT*; D* Lite (concept)','State machines, behaviour trees, STRIPS/PDDL','Nav2 as a behaviour-tree pipeline']],
+  ['Ch 6 · Learning to act',4,['MDPs; policy gradient, actor–critic, PPO','Reward design and reward hacking; GPU-parallel simulation','Behaviour cloning, distribution shift, DAgger','Robot datasets (LeRobot), ACT, diffusion policies','Reality gap, domain randomisation, honest evaluation']]]},
+ {n:'Unit III',t:'Foundation models and reliable Physical AI systems',h:6,c:'var(--u3)',ch:[
+  ['Ch 7 · Foundation models for Physical AI',3,['VLMs for scene understanding','LLM planners: tool calling, code-as-policy, RAG','Affordances and preconditions','VLA models and small-data fine-tuning; world models','Hallucination and guardrails']],
+  ['Ch 8 · Engineering reliable Physical AI systems',3,['Latency budgets and real-time constraints','ONNX, INT8, ONNX Runtime and TensorRT profiling','Runtime monitors, watchdogs, safety shields','Log-replay tests and simulation-in-the-loop CI; MLOps','Security (SROS2), privacy, accountability']]]}];
+$('#units').innerHTML=U.map(u=>`<div><div class="uh"><span class="tag" style="background:${u.c};color:#fff">${u.n} · ${u.h} hrs</span><h3>${esc(u.t)}</h3></div><div class="chs">${u.ch.map(c=>`<article class="ch" style="border-top:4px solid ${u.c}"><header><h4>${esc(c[0])}</h4><span class="h">${c[1]} hrs</span></header><ul>${c[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div></div>`).join('');
+
+/* labs */
+const X=[
+ ['Agent loop in a physics simulator','Wrap a MuJoCo task in the Gymnasium interface; run scripted and random agents; log traces; measure step rate.','Ch 1','Exercise',1,'var(--u1)'],
+ ['ROS 2 as a distributed system','Publisher, service and action nodes for a fetch-order workflow; compare QoS under message loss; record and replay; measure latency.','Ch 1','Exercise',1,'var(--u1)'],
+ ['Transforms and spatial data structures','SE(3) library in NumPy checked against TF2; occupancy grid from LiDAR; k-d tree versus brute-force query time.','Ch 2','Exercise',1,'var(--u1)'],
+ ['Perception on a robot stream','Pretrained detector and tracker on the simulated camera; publish detections; report mAP, ID switches and FPS.','Ch 3','Structured enquiry',1,'var(--u1)'],
+ ['Localising an object in 3D','RGB-D to point cloud; RANSAC table plane; clustering; object pose in robot frame versus ground truth.','Ch 2–3','Structured enquiry',1,'var(--u1)'],
+ ['State estimation','Kalman filter for odometry–IMU fusion and particle-filter localisation on logged data; RMSE and runtime.','Ch 4','Structured enquiry',1,'var(--u2)'],
+ ['Planning and task logic','A* and RRT on the saved map: path cost, nodes expanded, runtime; Nav2 goals sequenced by a behaviour tree with recovery.','Ch 5','Structured enquiry',1,'var(--u2)'],
+ ['Reinforcement learning','PPO with parallel environments for reaching or docking; change the reward and observe hacking; randomise dynamics.','Ch 6','Structured enquiry',1,'var(--u2)'],
+ ['Imitation learning','Train ACT or a diffusion policy with LeRobot on a public dataset; evaluate on held-out starts; record demos on the shared SO-101.','Ch 6','Structured enquiry',1,'var(--u2)'],
+ ['Foundation-model agent','LLM planner with function calls to ROS 2 skills; JSON-schema and precondition checks; VLM scene query; refuse unsafe orders.','Ch 7','Open-ended',1,'var(--u3)'],
+ ['Edge deployment','Export the detector to ONNX, quantise to INT8, benchmark laptop CPU versus Jetson; build the loop latency budget.','Ch 8','Structured enquiry',1,'var(--u3)'],
+ ['Course project','Mini-warehouse fetch agent integrating all chapters; demonstration and viva.','All','Open-ended',3,'#566170']];
+const SH=["Agent loop", "ROS 2", "Transforms", "Perception", "3D object", "Estimation", "Planning", "RL", "Imitation", "LLM agent", "Edge", "Project"];const slots=[];X.forEach((x,i)=>{for(let k=0;k<x[4];k++)slots.push(i)});
+$('#strip').innerHTML=slots.map((i,s)=>`<button type="button" class="slot" data-i="${i}" style="background:${X[i][5]}" aria-label="Slot ${s+1}: ${esc(X[i][0])}">${s+1}<small>${esc(SH[i])}</small></button>`).join('');
+const sb=[...$('#strip').children];
+const showX=i=>{const x=X[i];sb.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));$('#lbT').textContent=(i<11?'Experiment '+(i+1)+': ':'')+x[0];$('#lbD').textContent=x[1];$('#lbM').innerHTML=`<span class="tag tc">${esc(x[2])}</span><span class="tag" style="background:var(--paper)">${esc(x[3])}</span><span class="tag" style="background:var(--paper)">${x[4]} slot${x[4]>1?'s':''}</span>`};
+sb.forEach(b=>b.onclick=()=>showX(+b.dataset.i));showX(9);
+$('#labl').innerHTML=X.map((x,i)=>`<div><b>${i<11?i+1+'. ':''}${esc(x[0])}</b> · <span style="color:var(--mut)">${esc(x[2])}</span><br>${esc(x[1])}</div>`).join('');
+
+/* costs */
+const K=[['Original kit (with Jetson Thor)',9.47,15.22,'#9aa5b3'],['Original kit without Thor',4.47,7.62,'#c4ccd6'],['Proposed shared kit',2.60,4.50,'var(--cs)']];
+$('#costs').innerHTML=K.map(k=>`<div class="cr"><span>${esc(k[0])}</span><div class="tr2"><div class="rg" style="left:${k[1]/16*100}%;width:${(k[2]-k[1])/16*100}%;background:${k[3]}"></div></div><b>₹${k[1].toFixed(1)}–${k[2].toFixed(1)} L</b></div>`).join('');
+
+/* nav: active link, progress, keyboard presenting */
+const secs=[...document.querySelectorAll('header[id],section[id]')];
+const links=[...document.querySelectorAll('#links a')];
+const onScroll=()=>{const y=scrollY+120;let cur=secs[0].id;secs.forEach(s=>{if(s.offsetTop<=y)cur=s.id});links.forEach(a=>{const on=a.getAttribute('href')==='#'+cur;a.classList.toggle('on',on);});const h=document.documentElement.scrollHeight-innerHeight;$('#prog').style.width=(h>0?scrollY/h*100:0)+'%'};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+const go=d=>{const y=scrollY+130;let i=0;secs.forEach((s,j)=>{if(s.offsetTop<=y)i=j});const t=secs[Math.max(0,Math.min(secs.length-1,i+d))];t.scrollIntoView({behavior:'smooth'})};
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1)}else if(e.key==='l'||e.key==='L'){setLens(!root.classList.contains('L-cs'))}});
+$('#fsBtn').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+}
+</script>
+</body>
+</html>
