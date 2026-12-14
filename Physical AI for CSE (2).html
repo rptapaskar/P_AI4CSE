@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physical AI for CSE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a briefing to deans, directors and HoDs, from a senior robotics engineer
+   IDEA an engineering drawing sheet: one robot, two annotation layers (robotics vs computer science)
+   PICTURE a mobile manipulator drawn on grid paper; a lens switch swaps dimension lines for data flows
+   COLOUR white paper, near-black ink, robot-safety orange for the robotics lens, electric blue for the CS lens
+   TYPE Archivo (industrial display) + Inter
+   LAYOUT laptop: title band, robot left 58% and callouts right; phone: title, robot, callouts stacked */
+:root{color-scheme:light;--bg:#fff;--ink:#10151c;--mut:#566170;--line:#dde2e8;--paper:#f4f6f8;--rob:#f2541b;--rob-t:#fff1ea;--cs:#2148ff;--cs-t:#edf1ff;--u1:#2148ff;--u2:#11a0c4;--u3:#121c5e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800;text-wrap:balance;max-width:24ch}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 12px}
+a{color:var(--cs)}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:17px;color:var(--mut);max-width:68ch;margin-top:12px}
+.paper{background:var(--paper)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.tr{background:var(--rob-t);color:#a8360b}.tc{background:var(--cs-t);color:#1435c4}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cs);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px max(5vw,16px)}
+.brand{font-family:Archivo,Inter,system-ui,sans-serif;font-weight:800;font-size:17px;white-space:nowrap}
+.brand b{color:var(--rob)}.brand i{font-style:normal;color:var(--cs)}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.links a{flex:none;text-decoration:none;color:var(--mut);font-size:14px;font-weight:500;padding:8px 9px;border-radius:8px}
+.links a.on,.links a:hover{color:var(--ink);background:var(--paper)}
+.fs{flex:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-size:14px;font-weight:600}
+.prog{height:3px;background:linear-gradient(90deg,var(--rob),var(--cs));width:0;transition:width .2s}
+@media(max-width:700px){.fs{display:none}}
+</style>
+<nav class="nav" aria-label="Sections">
+  <div class="in">
+    <div class="brand"><b>Physical</b> <i>AI</i> · 25ECSE601</div>
+    <div class="links" id="links">
+      <a href="#lens">Two lenses</a><a href="#summary">Summary</a><a href="#compare">How they think</a><a href="#scenarios">Same problem</a><a href="#test">The test</a><a href="#chapters">Chapters</a><a href="#syllabus">Syllabus</a><a href="#labs">Labs</a><a href="#project">Project</a><a href="#benchmarks">Universities</a><a href="#decision">Decision</a><a href="#glossary">Glossary</a>
+    </div>
+    <button class="fs" id="fsBtn" type="button">Present ⤢</button>
+  </div>
+  <div class="prog" id="prog"></div>
+</nav>
+
+<style>
+.hero{background-color:#fff;background-image:linear-gradient(#eef1f5 1px,transparent 1px),linear-gradient(90deg,#eef1f5 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(34px,4.6vw,56px);font-weight:800;max-width:24ch;text-wrap:balance}
+.hero h1 .r{color:var(--rob)}.hero h1 .c{color:var(--cs)}
+.by{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:16px;font-size:14px;color:var(--mut)}
+.by strong{color:var(--ink)}
+.switch{display:inline-flex;flex-wrap:wrap;background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:4px;gap:4px;margin:18px 0 16px}
+.switch button{border:0;background:transparent;border-radius:9px;padding:10px 16px;font-weight:600;font-size:15px;min-height:44px}
+.switch button[aria-pressed=true].br{background:var(--rob);color:#fff}
+.switch button[aria-pressed=true].bc{background:var(--cs);color:#fff}
+.lensgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.sheet{background:#fff;border:1.5px solid var(--ink);border-radius:6px;position:relative}
+.sheet svg{display:block;width:100%;height:auto}
+.tblock{display:flex;border-top:1.5px solid var(--ink);font-size:13px}
+.tblock div{padding:7px 12px;border-right:1px solid var(--ink)}
+.tblock div:last-child{border-right:0;margin-left:auto}
+.calls{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.calls li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:var(--rob);transition:background .3s}
+.calls b{display:block;font-size:15px}
+.calls span{font-size:14.5px;color:var(--mut)}
+.cs-txt,.cs-only{display:none}
+.L-cs .rob-txt,.L-cs .rob-only{display:none}
+.L-cs .cs-txt{display:inline}.L-cs .cs-only{display:inline}
+.L-cs .num{background:var(--cs)}
+.verdict{margin-top:14px;font-family:Archivo,Inter,system-ui,sans-serif;font-weight:700;font-size:20px;line-height:1.25}
+.verdict .rob-txt{color:var(--rob)}.verdict .cs-txt{color:var(--cs)}
+.flow{stroke-dasharray:6 7;animation:dash 1.1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+@media(max-width:860px){.lensgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero" id="lens">
+  <div class="wrap L-rob" id="lensRoot">
+    <h1>Same robot. <span class="r">Two engineers.</span> <span class="c">Two different courses.</span></h1>
+    <p class="lede">A robotics engineer asks whether the machine will move correctly. A computer scientist asks whether it will decide correctly. A Physical AI course for CSE students has to be built around the second question. Use the two buttons below to see the same robot through each engineer’s eyes.</p>
+    <div class="by"><span>A view from the robotics side: <strong>Dr. Rakesh P. Tapaskar</strong>, Associate Professor, Automation &amp; Robotics, and Director, Center for Automation and Robotics Research (CARR Lab)</span></div>
+    <div class="switch" role="group" aria-label="Choose lens">
+      <button type="button" class="br" id="bRob" aria-pressed="true">Robotics engineer's lens</button>
+      <button type="button" class="bc" id="bCs" aria-pressed="false">Computer scientist's lens</button>
+    </div>
+    <div class="lensgrid">
+      <div class="sheet">
+        <svg viewBox="0 0 640 440" role="img" aria-label="Mobile manipulator robot picking a parcel from a shelf, annotated with the selected lens">
+          <defs>
+            <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f7"/><stop offset="1" stop-color="#c9d2de"/></linearGradient>
+            <linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fafbfd"/><stop offset="1" stop-color="#bcc6d3"/></linearGradient>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2541b"/></marker>
+            <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2148ff"/></marker>
+          </defs>
+          <line x1="20" y1="404" x2="620" y2="404" stroke="#10151c" stroke-width="1.5"/>
+          <g stroke="#10151c" stroke-width="1.4" fill="none">
+            <rect x="452" y="110" width="160" height="294" fill="#fbfcfd"/>
+            <line x1="452" y1="190" x2="612" y2="190"/><line x1="452" y1="272" x2="612" y2="272"/><line x1="452" y1="350" x2="612" y2="350"/>
+          </g>
+          <g stroke="#10151c" stroke-width="1.2">
+            <rect x="540" y="156" width="46" height="34" fill="#e8d3b3"/><rect x="560" y="316" width="40" height="34" fill="#e8d3b3"/><rect x="470" y="318" width="52" height="32" fill="#d9c09a"/>
+            <rect x="462" y="226" width="54" height="46" fill="#e8d3b3"/><line x1="462" y1="240" x2="516" y2="240" stroke-width=".8"/>
+          </g>
+          <text x="532" y="420" font-size="12" text-anchor="middle" fill="#566170" font-family="Inter">shelf B</text>
+          <ellipse cx="215" cy="406" rx="150" ry="7" fill="#10151c" opacity=".12"/>
+          <rect x="84" y="296" width="262" height="72" rx="14" fill="url(#gb)" stroke="#10151c" stroke-width="1.6"/>
+          <line x1="96" y1="302" x2="334" y2="302" stroke="#fff" stroke-width="2" opacity=".8"/>
+          <circle cx="132" cy="376" r="28" fill="#2a3038" stroke="#10151c" stroke-width="1.5"/><circle cx="132" cy="376" r="10" fill="#9aa5b3"/>
+          <circle cx="298" cy="376" r="28" fill="#2a3038" stroke="#10151c" stroke-width="1.5"/><circle cx="298" cy="376" r="10" fill="#9aa5b3"/>
+          <rect x="198" y="276" width="56" height="22" rx="3" fill="#2b3442" stroke="#10151c" stroke-width="1.2"/>
+          <rect x="204" y="282" width="20" height="4" fill="#59f0a8"/><rect x="204" y="289" width="30" height="3" fill="#7d8796"/>
+          <rect x="150" y="146" width="16" height="152" fill="url(#ga)" stroke="#10151c" stroke-width="1.3"/>
+          <rect x="140" y="120" width="36" height="22" rx="3" fill="#2a3038" stroke="#10151c" stroke-width="1.3"/>
+          <ellipse cx="158" cy="120" rx="18" ry="5" fill="#4a5361" stroke="#10151c" stroke-width="1.2"/>
+          <rect x="166" y="176" width="46" height="26" rx="5" fill="#2a3038" stroke="#10151c" stroke-width="1.3"/>
+          <circle cx="200" cy="189" r="8" fill="#0d1117" stroke="#9aa5b3" stroke-width="2"/><circle cx="197" cy="186" r="2" fill="#fff"/>
+          <g stroke="#10151c" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M262 296 L254 280 L286 280 L278 296Z" fill="url(#ga)"/>
+            <path d="M262 284 L306 192 L330 202 L284 292Z" fill="url(#ga)"/>
+            <path d="M310 188 L406 222 L398 244 L304 210Z" fill="url(#ga)"/>
+            <circle cx="270" cy="286" r="12" fill="#c9d2de"/><circle cx="318" cy="199" r="12" fill="#c9d2de"/><circle cx="404" cy="233" r="10" fill="#c9d2de"/>
+            <path d="M410 224 L466 224 L466 230 L418 230 L418 240 L466 240 L466 246 L410 246Z" fill="#7d8796"/>
+          </g>
+          <g class="rob-only" font-family="Inter" font-size="12" fill="#f2541b">
+            <line x1="270" y1="286" x2="318" y2="199" stroke="#f2541b" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <text x="246" y="240">L₁</text>
+            <text x="352" y="196">L₂</text>
+            <path d="M296 286 A26 26 0 0 0 282 263" fill="none" stroke="#f2541b" stroke-width="1.5"/><text x="300" y="268">θ₁</text>
+            <path d="M342 199 A24 24 0 0 0 336 184" fill="none" stroke="#f2541b" stroke-width="1.5"/><text x="344" y="178">θ₂</text>
+            <line x1="132" y1="425" x2="298" y2="425" stroke="#f2541b" stroke-width="1.2" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="215" y="438" text-anchor="middle">track width b</text>
+            <path d="M92 376 A40 40 0 0 1 112 342" fill="none" stroke="#f2541b" stroke-width="1.5" marker-end="url(#ar)"/><text x="40" y="350">τ, ω</text>
+            <text x="40" y="250">PID: Kp Ki Kd</text>
+            <path d="M440 206 L440 222" stroke="#f2541b" stroke-width="1.5" marker-end="url(#ar)"/><path d="M440 264 L440 248" stroke="#f2541b" stroke-width="1.5" marker-end="url(#ar)"/><text x="462" y="294">F grip, μ</text>
+          </g>
+          <g class="cs-only" font-family="Inter" font-size="12" fill="#2148ff">
+            <path class="flow" d="M200 202 C200 240 226 250 226 276" fill="none" stroke="#2148ff" stroke-width="2"/>
+            <path class="flow" d="M176 132 C230 140 236 230 236 276" fill="none" stroke="#2148ff" stroke-width="2"/>
+            <path class="flow" d="M254 290 C270 330 230 350 150 352" fill="none" stroke="#2148ff" stroke-width="2" marker-end="url(#ab)"/>
+            <path class="flow" d="M254 282 C300 270 330 240 340 212" fill="none" stroke="#2148ff" stroke-width="2" marker-end="url(#ab)"/>
+            <text x="24" y="222">image 640×480×3</text><text x="24" y="238">@ 30 Hz</text>
+            <text x="190" y="108">scan[360] @10 Hz</text>
+            <text x="100" y="340">cmd_vel {v, ω}</text>
+            <text x="348" y="272">joint targets q*</text>
+            <text x="462" y="294">p(success)=0.82</text>
+          </g>
+          <g font-family="Inter" font-size="13">
+            <path d="M24 34 h178 a8 8 0 0 1 8 8 v34 a8 8 0 0 1 -8 8 h-120 l-14 14 v-14 h-44 a8 8 0 0 1 -8 -8 v-34 a8 8 0 0 1 8 -8z" fill="#fff" stroke="#10151c" stroke-width="1.3"/>
+            <text x="34" y="56" fill="#10151c">"Bring parcel B2</text><text x="34" y="74" fill="#10151c">to dispatch bay 1"</text>
+          </g>
+          <g font-family="Inter" font-weight="700" font-size="13" fill="#fff" text-anchor="middle">
+            <g class="mk"><circle cx="200" cy="160" r="12"/><text x="200" y="165">1</text></g>
+            <g class="mk"><circle cx="190" cy="124" r="12"/><text x="190" y="129">2</text></g>
+            <g class="mk"><circle cx="318" cy="170" r="12"/><text x="318" y="175">3</text></g>
+            <g class="mk"><circle cx="420" cy="204" r="12"/><text x="420" y="209">4</text></g>
+            <g class="mk"><circle cx="132" cy="376" r="12"/><text x="132" y="381">5</text></g>
+            <g class="mk"><circle cx="226" cy="262" r="12"/><text x="226" y="267">6</text></g>
+            <g class="mk"><circle cx="210" cy="36" r="12"/><text x="210" y="41">7</text></g>
+          </g>
+        </svg>
+        <div class="tblock"><div>Sheet: Mobile manipulator, warehouse cell</div><div><span class="rob-txt">Layer: mechanics &amp; control</span><span class="cs-txt">Layer: data, models &amp; software</span></div></div>
+      </div>
+      <div>
+        <ol class="calls">
+          <li><div class="num">1</div><div><b>Camera</b><span class="rob-txt">Choosing the lens, focus, mounting angle and lighting.</span><span class="cs-txt">30 pictures a second that software must turn into "what is where", including objects it was never trained on.</span></div></li>
+          <li><div class="num">2</div><div><b>Laser scanner (LiDAR)</b><span class="rob-txt">How the spinning laser measures distance, how fine its detail is, where to mount it.</span><span class="cs-txt">360 distance readings per sweep that software turns into a map and uses to work out where the robot is.</span></div></li>
+          <li><div class="num">3</div><div><b>Arm</b><span class="rob-txt">Number of joints, length of each link, motor torque, and the geometry to reach a point.</span><span class="cs-txt">Software sends target joint angles; the skill itself is learned from about 50 human demonstrations.</span></div></li>
+          <li><div class="num">4</div><div><b>Gripper and parcel</b><span class="rob-txt">How hard to squeeze, friction, softness of the fingers, weight it can lift.</span><span class="cs-txt">Whether a grasp will work is a prediction, judged by its success rate on objects never seen before.</span></div></li>
+          <li><div class="num">5</div><div><b>Wheels</b><span class="rob-txt">Wheel geometry, motor sizing and tuning the speed controller.</span><span class="cs-txt">Software simply says "go this fast, turn this much"; the real work is the route-planning algorithm behind it.</span></div></li>
+          <li><div class="num">6</div><div><b>Onboard computer</b><span class="rob-txt">Power supply, wiring and the real-time motor controller.</span><span class="cs-txt">Many programs exchanging messages in real time, and AI models shrunk to run fast on a small computer.</span></div></li>
+          <li><div class="num">7</div><div><b>The order</b><span class="rob-txt">A control panel with fixed buttons, safety interlocks and an emergency stop.</span><span class="cs-txt">A language model turns the request into steps, checks each one is safe, and refuses unsafe orders.</span></div></li>
+        </ol>
+        <p class="verdict"><span class="rob-txt">The robotics engineer makes the body move precisely.</span><span class="cs-txt">The computer scientist makes the system perceive, decide and learn.</span></p>
+      </div>
+    </div>
+  </div>
+</header>
+<style>
+.sum{background:var(--cs-t);color:var(--ink);border-top:1px solid #d6defc;border-bottom:1px solid #d6defc}
+.sum h2{color:var(--ink)}
+.sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}
+.sg div{background:#fff;color:var(--ink);border-radius:14px;padding:18px 20px;border:1px solid #d6defc}
+.sg h3{font-size:18px;margin-bottom:8px}
+.sg p{margin:0;font-size:15px;color:#2d3540}
+.sg div:nth-child(1){border-top:6px solid var(--rob)}.sg div:nth-child(2){border-top:6px solid var(--cs)}.sg div:nth-child(3){border-top:6px solid var(--u2)}.sg div:nth-child(4){border-top:6px solid var(--ink)}
+.sum .lede{color:#3b4656}
+.sum a{color:var(--cs)}
+@media(max-width:900px){.sg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band sum" id="summary">
+  <div class="wrap">
+    <h2>The proposal in one minute</h2>
+    <p class="lede">Physical AI is artificial intelligence that leaves the screen and acts in the real world through machines: warehouse robots, factory arms, drones, farm and hospital robots. Building one takes two kinds of engineers. This page explains the difference, and why our CSE course should train the second kind. Unfamiliar terms are explained in the <a href="#glossary">glossary</a> at the end.</p>
+    <div class="sg">
+      <div><h3>The issue</h3><p>The earlier drafts taught CSE students how a robot's body works: motors, circuits, sensor physics and controller tuning. That is the core of the robotics programme, not computer science.</p></div>
+      <div><h3>The change</h3><p>The revised course teaches the robot's intelligence: how it sees, knows where it is, plans, learns new skills and follows instructions safely. This is software that CSE graduates build.</p></div>
+      <div><h3>The course</h3><p>25ECSE601 Physical AI, 3 credits (2-0-1), 8 chapters, 11 lab experiments and one team project. Students work in a simulator first and confirm results on real robots.</p></div>
+      <div><h3>The ask</h3><p>Approve the CSE-framed syllabus, an independent CSE Physical AI lab, and support from robotics faculty so the pilot batch starts smoothly.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.cmp{width:100%;border-collapse:collapse;margin-top:28px;font-size:15.5px}
+.cmp th,.cmp td{text-align:left;padding:14px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{font-family:Archivo,Inter,system-ui,sans-serif;font-size:17px;border-bottom:2px solid var(--ink)}
+.cmp thead th:nth-child(2){color:var(--rob)}.cmp thead th:nth-child(3){color:var(--cs)}
+.cmp tbody th{font-weight:600;width:18%;color:var(--mut);font-size:14.5px}
+.cmp td:nth-child(2){border-left:4px solid var(--rob-t)}.cmp td:nth-child(3){border-left:4px solid var(--cs-t)}
+.cmp tbody tr:hover td{background:#fafbfc}
+.note{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.note div{border-radius:12px;padding:18px 20px}
+.analogy{margin-top:16px;border:1.5px dashed #9aa5b3;border-radius:12px;padding:16px 20px;font-size:15.5px}
+@media(max-width:700px){.cmp thead{display:none}.cmp tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}.cmp th,.cmp td{border:0;padding:4px 0}.cmp tbody th{width:auto;color:var(--ink)}.cmp td::before{content:attr(data-l);display:block;font-size:13px;font-weight:600}.cmp td:nth-child(2)::before{color:var(--rob)}.cmp td:nth-child(3)::before{color:var(--cs)}.cmp td{border-left:0!important}.note{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="compare">
+  <div class="wrap">
+    <h2>Two disciplines, two ways of thinking about one machine</h2>
+    <p class="lede">Neither view is wrong, and a real product needs both. The question is which one a degree programme should teach in depth. The earlier drafts mixed the two.</p>
+    <table class="cmp">
+      <thead><tr><th></th><th>Robotics engineer</th><th>Computer science engineer</th></tr></thead>
+      <tbody>
+        <tr><th>First question</th><td data-l="Robotics engineer">How does the machine move, and will it stay steady?</td><td data-l="CS engineer">What does the robot know about the world, and what should it do next?</td></tr>
+        <tr><th>Thinks in terms of</th><td data-l="Robotics engineer">Forces, motors, electrical signals, circuits</td><td data-l="CS engineer">Data, algorithms, AI models, programs</td></tr>
+        <tr><th>Core mathematics</th><td data-l="Robotics engineer">Mechanics, motion geometry, control theory</td><td data-l="CS engineer">Linear algebra, probability, optimisation, graph theory, machine learning</td></tr>
+        <tr><th>What failure looks like</th><td data-l="Robotics engineer">Shaking, overshooting the target, wheel slip, overheating</td><td data-l="CS engineer">Wrong idea of where it is, a bad plan, an AI model confused by unfamiliar conditions, a command it should have refused</td></tr>
+        <tr><th>Everyday tools</th><td data-l="Robotics engineer">CAD, MATLAB/Simulink, oscilloscope, PLC, motor drivers</td><td data-l="CS engineer">Python, PyTorch, ROS 2, simulators, Git, automated testing</td></tr>
+        <tr><th>Success is measured as</th><td data-l="Robotics engineer">Precision in millimetres, response time, repeatability</td><td data-l="CS engineer">How often the task succeeds, how fast it decides, how well it handles objects it has never seen</td></tr>
+        <tr><th>What makes it scale</th><td data-l="Robotics engineer">Better hardware and tighter tolerances</td><td data-l="CS engineer">Data and software reuse: one trained skill can run on many robots</td></tr>
+        <tr><th>Career roles</th><td data-l="Robotics engineer">Robot design, control, integration, commissioning</td><td data-l="CS engineer">Robot software, computer vision and AI, autonomy, embodied-AI research, on-device AI</td></tr>
+      </tbody>
+    </table>
+    <div class="analogy"><strong>An everyday comparison.</strong> A smartphone needs engineers who design its battery, radio and camera sensor, and different engineers who build the apps, maps and voice assistant. Physical AI is the same: the robotics programme builds the machine; computer science builds the intelligence that runs on it.</div>
+    <div class="note">
+      <div style="background:var(--rob-t)"><h3 style="color:#a8360b">What the drafts did</h3><p style="margin:8px 0 0">Taught CSE students how the body works: motor drivers, power switching, sensor physics, signal-filter design, controller tuning and arm geometry. Valuable, but it is the robotics programme's core, given to the wrong audience.</p></div>
+      <div style="background:var(--cs-t)"><h3 style="color:#1435c4">What CSE needs</h3><p style="margin:8px 0 0">The robot treated as a device software can command, and depth in what sits above it: perception, position-tracking, planning, learning, language-driven AI and the engineering that keeps it reliable and safe.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 18px}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;font-weight:600;font-size:15px;min-height:44px;text-align:left}
+.tabs button[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.pane{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pane.on{display:grid}
+.ans{background:#fff;border-radius:14px;padding:22px;border:1px solid var(--line)}
+.ans h3{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.ans ol{margin:0;padding-left:20px}.ans li{margin-bottom:6px}
+.ans.r{border-top:5px solid var(--rob)}.ans.c{border-top:5px solid var(--cs)}
+.ans .k{margin-top:12px;font-size:14px;color:var(--mut)}
+@media(max-width:700px){.pane{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band paper" id="scenarios">
+  <div class="wrap">
+    <h2>Give both engineers the same problem and they fix different things</h2>
+    <p class="lede">Four everyday situations from a warehouse robot. Pick one and compare the first instinct of each discipline.</p>
+    <div class="tabs" role="tablist" id="scTabs">
+      <button role="tab" aria-selected="true" data-p="s1">It drifts 20 cm off its path</button>
+      <button role="tab" aria-selected="false" data-p="s2">Pick an object it has never seen</button>
+      <button role="tab" aria-selected="false" data-p="s3">Take an order in plain language</button>
+      <button role="tab" aria-selected="false" data-p="s4">Run it on a ₹30,000 computer</button>
+    </div>
+    <div class="pane on" id="s1">
+      <div class="ans r"><h3><span class="tag tr">Robotics</span>Fix the body</h3><ol><li>Check the wheels for slip and wear.</li><li>Recalibrate the wheel-rotation sensors.</li><li>Retune the motor speed controller.</li><li>Inspect the motor electronics and battery.</li></ol><p class="k">Tools: oscilloscope, test runs, controller tuning rules.</p></div>
+      <div class="ans c"><h3><span class="tag tc">Computer science</span>Fix what the robot believes</h3><ol><li>Replay the recorded sensor data to reproduce the drift.</li><li>Combine wheel readings with the laser scanner to correct its position estimate (a particle filter).</li><li>Re-plan the route from the corrected position.</li><li>Add a software check that stops the robot when it becomes unsure where it is.</li></ol><p class="k">Taught in Ch 4, Ch 5 and Ch 8 · Labs 6 and 7.</p></div>
+    </div>
+    <div class="pane" id="s2">
+      <div class="ans r"><h3><span class="tag tr">Robotics</span>Design the grip</h3><ol><li>Design a gripper that suits the object's shape.</li><li>Calculate the arm geometry needed to reach it.</li><li>Tune the grip force so it does not crush the object.</li></ol><p class="k">Tools: CAD, arm geometry, force sensors.</p></div>
+      <div class="ans c"><h3><span class="tag tc">Computer science</span>Teach the grip</h3><ol><li>Find the object with a vision model that recognises things from a text description.</li><li>Work out its position and shape from 3D sensor data.</li><li>Pick it with a skill learned from human demonstrations.</li><li>Measure the success rate over 20 tries on objects not seen in training.</li></ol><p class="k">Taught in Ch 3, Ch 6 and Ch 7 · Labs 4, 5 and 9.</p></div>
+    </div>
+    <div class="pane" id="s3">
+      <div class="ans r"><h3><span class="tag tr">Robotics</span>Limit the inputs</h3><ol><li>A control panel with fixed buttons.</li><li>Hard-wired safety interlocks.</li><li>An emergency-stop circuit.</li></ol><p class="k">Safety is built into the hardware.</p></div>
+      <div class="ans c"><h3><span class="tag tc">Computer science</span>Understand the request, safely</h3><ol><li>A language model breaks the order into steps the robot can perform.</li><li>Software checks each step against safety rules before anything moves.</li><li>Unsafe or impossible requests are refused with a reason.</li><li>A person confirms before the robot acts.</li></ol><p class="k">Taught in Ch 7 · Lab 10. Builds on the same-semester courses on large language models and agentic AI.</p></div>
+    </div>
+    <div class="pane" id="s4">
+      <div class="ans r"><h3><span class="tag tr">Robotics</span>Size the hardware</h3><ol><li>Choose the controller and computer board.</li><li>Calculate the power budget.</li><li>Design for heat.</li></ol><p class="k">Tools: datasheets, thermal design.</p></div>
+      <div class="ans c"><h3><span class="tag tc">Computer science</span>Shrink the AI to fit</h3><ol><li>Compress the AI model so it needs less memory (quantisation).</li><li>Measure how long each step takes.</li><li>Fit the whole see–decide–act cycle inside a time limit.</li><li>Decide what runs on the robot and what runs in the cloud.</li></ol><p class="k">Taught in Ch 8 · Lab 11.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.qbox{margin-top:24px;border:2px solid var(--ink);border-radius:14px;padding:20px 24px;font-family:Archivo,Inter,system-ui,sans-serif;font-weight:700;font-size:clamp(20px,2.4vw,26px);line-height:1.25;max-width:880px}
+.bins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+.bin{border-radius:14px;padding:16px;border:1px solid var(--line);background:#fff}
+.bin h3{font-size:17px;margin-bottom:4px}.bin p{font-size:13.5px;color:var(--mut);margin-bottom:10px}
+.chip{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 11px;margin-bottom:7px;font-size:14px;font-weight:500;min-height:44px}
+.chip:hover,.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.b1{border-top:5px solid #9aa5b3}.b2{border-top:5px solid var(--rob)}.b3{border-top:5px solid #11a0c4}.b4{border-top:5px solid var(--cs)}
+.detail{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:12px;align-items:center;background:var(--paper);border-radius:14px;padding:18px 22px}
+.detail .ar{font-size:26px;text-align:center;color:var(--mut)}
+.detail small{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.detail em{display:block;font-style:normal;font-size:14px;color:var(--mut);margin-top:2px}
+.detail div:first-child strong{color:#a8360b}.detail div:last-child strong{color:#1435c4}
+@media(max-width:900px){.bins{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.bins{grid-template-columns:minmax(0,1fr)}.detail{grid-template-columns:minmax(0,1fr)}.detail .ar{transform:rotate(90deg)}}
+</style>
+<section class="band" id="test">
+  <div class="wrap">
+    <h2>One question decided every topic</h2>
+    <div class="qbox">Does a computer scientist need this to build, understand or improve the robot's intelligence?</div>
+    <p class="lede">If a topic explains how the machine's body works, it was left to the robotics programme or hidden behind a simple command. If it is about software, data or AI, it is taught in depth and students write the code themselves. Tap any topic from the drafts to see what it means and where it went.</p>
+    <div class="bins" id="bins">
+      <div class="bin b1"><h3>Hidden behind a command</h3><p>Students use it; they do not build it.</p>
+        <button class="chip" data-f="Differential-drive kinematics" data-w="The geometry of how two powered wheels steer a robot." data-t="Software simply sends &quot;go this fast, turn this much&quot;." data-c="Ch 1">Differential-drive kinematics</button>
+        <button class="chip" data-f="PID and Ziegler–Nichols tuning" data-w="Tuning the controller that holds a motor at the requested speed." data-t="Explained once, as an example of a feedback algorithm." data-c="Ch 1">PID and Ziegler–Nichols tuning</button>
+        <button class="chip" data-f="H-bridge, PWM, motor drivers" data-w="The electronic circuits that power and switch motors." data-t="Motors are treated as devices that accept commands; no wiring." data-c="Ch 1">H-bridge, PWM, motor drivers</button>
+      </div>
+      <div class="bin b2"><h3>Left to robotics and ECE</h3><p>Belongs to other programmes.</p>
+        <button class="chip" data-f="MEMS sensor physics, Allan variance" data-w="How motion sensors are built and how their noise is measured." data-t="Sensors are treated as streams of imperfect readings; software handles the uncertainty." data-c="Ch 1, Ch 4">MEMS physics, Allan variance</button>
+        <button class="chip" data-f="FIR/IIR filter design" data-w="Designing electronic signal filters, an ECE topic." data-t="Probability-based methods that turn noisy readings into a reliable estimate." data-c="Ch 4">FIR/IIR filter design</button>
+        <button class="chip" data-f="ISO 10218, emergency-stop circuits" data-w="The industrial-robot safety standard and hard-wired stop buttons." data-t="Software safety: checks before every action, refusal of unsafe commands, cyber-security." data-c="Ch 7, Ch 8">ISO 10218, e-stop circuits</button>
+      </div>
+      <div class="bin b3"><h3>Re-framed</h3><p>Same topic, taught as computer science.</p>
+        <button class="chip" data-f="Arm geometry derivations (FK/IK)" data-w="Working out by hand where an arm's joints and hand will be." data-t="Positions handled as data and matrix maths; the arm described as a data structure." data-c="Ch 2">FK/IK derivations</button>
+        <button class="chip" data-f="AMCL and SLAM Toolbox configuration" data-w="Setting up ready-made position-tracking and mapping software." data-t="Students write the position-tracking algorithm themselves and learn how mapping works inside." data-c="Ch 4">AMCL, SLAM Toolbox</button>
+        <button class="chip" data-f="Nav2 costmap tuning" data-w="Adjusting the settings of a ready-made navigation package." data-t="Students code route-finding algorithms (A*, RRT), then use the package as a building block." data-c="Ch 5">Nav2 costmap tuning</button>
+        <button class="chip" data-f="ESP32 wiring and micro-ROS" data-w="Programming low-cost microcontroller boards and their firmware." data-t="Robot software as many programs exchanging messages in real time (ROS 2)." data-c="Ch 1">ESP32, micro-ROS</button>
+      </div>
+      <div class="bin b4"><h3>Added</h3><p>Missing from every draft; core to CS.</p>
+        <button class="chip" data-f="Not in any draft" data-w="New, computer-science content." data-t="Efficient ways to store and search maps and 3D points (spatial data structures)." data-c="Ch 2">Spatial data structures</button>
+        <button class="chip" data-f="Not in any draft" data-w="New, computer-science content." data-t="Route-planning algorithms and structured multi-step tasks with fallbacks (PRM, RRT, behaviour trees, PDDL)." data-c="Ch 5">Route and task planning</button>
+        <button class="chip" data-f="Not in any draft" data-w="New, computer-science content." data-t="Newer ways for robots to learn from people and from large AI models (DAgger, VLA models, world models)." data-c="Ch 6, Ch 7">Learning from people and large AI models</button>
+        <button class="chip" data-f="Not in any draft" data-w="New, computer-science content." data-t="Testing on recorded data, automated checks on every change, model updates, cyber-security." data-c="Ch 8">Testing, updates, security</button>
+      </div>
+    </div>
+    <div class="detail" id="detail" aria-live="polite">
+      <div><small>In the drafts</small><strong id="dF"></strong><em id="dW"></em></div>
+      <div class="ar">→</div>
+      <div><small>In the CSE syllabus · <span id="dC"></span></small><strong id="dT"></strong></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.lad{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.rungs{display:grid;gap:7px}
+.uhd{font-size:13px;font-weight:700;margin:10px 0 2px;display:flex;align-items:center;gap:8px}
+.uhd:first-child{margin-top:0}
+.uhd i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.rung{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px 10px 10px;min-height:64px;color:var(--ink);transition:transform .2s}
+.rung .n{height:44px;border-radius:9px;display:grid;place-items:center;color:#fff;font-family:Archivo,Inter,system-ui,sans-serif;font-weight:800;font-size:15px}
+.rung b{display:block;font-family:Archivo,Inter,system-ui,sans-serif;font-size:16.5px;line-height:1.2}
+.rung span{display:block;font-size:13.5px;color:var(--mut);line-height:1.35;margin-top:2px}
+.rung[aria-pressed=true]{border-color:var(--ink);transform:translateX(6px)}
+.lp{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;position:sticky;top:84px}
+.lp h3{font-size:22px;margin-bottom:4px}
+.lp h4{margin:14px 0 6px;font-size:13px;color:var(--mut);font-weight:600}
+.lp .tech{display:flex;flex-wrap:wrap;gap:6px}
+.lp .tech span{font-size:13px;background:var(--paper);border-radius:7px;padding:4px 9px}
+.lp .lab{background:var(--cs-t);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.lp .why{border-left:4px solid var(--rob);padding:4px 0 4px 12px;font-size:15px}
+@media(max-width:820px){.lad{grid-template-columns:minmax(0,1fr)}.lp{position:static}}
+</style>
+<section class="band paper" id="chapters">
+  <div class="wrap">
+    <h2>How the course builds up, from Chapter 1 to Chapter 8</h2>
+    <p class="lede">Each chapter adds one ability to the robot, starting from a robot that simply runs a program and ending with one that takes instructions and runs reliably. Tap a chapter for what students learn, the technical topics, the matching lab and why it matters.</p>
+    <div class="lad">
+      <div class="rungs" id="rungs"></div>
+      <div class="lp" id="lp" aria-live="polite"><h3 id="lpT"></h3><p id="lpD" style="color:#2d3540;margin:0"></p><h4>Technical topics</h4><div class="tech" id="lpTech"></div><h4>Lab work</h4><div class="lab" id="lpLab"></div><h4>Why it matters</h4><div class="why" id="lpWhy"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.course{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:26px}
+.course div{background:#fff;padding:14px 16px}
+.course small{display:block;font-size:13px;color:var(--mut)}
+.course strong{font-family:Archivo,Inter,system-ui,sans-serif;font-size:22px;white-space:nowrap}
+.hours{margin-top:26px}
+.hbar{display:flex;height:48px;border-radius:10px;overflow:hidden}
+.hbar div{display:flex;align-items:center;padding:0 14px;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden}
+.hk{display:grid;grid-template-columns:4fr 4fr 2fr;gap:8px;font-size:13.5px;color:var(--mut);margin-top:6px}
+.clo{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.clo div{border-left:4px solid var(--cs);background:var(--cs-t);border-radius:0 10px 10px 0;padding:12px 14px;font-size:14.5px}
+.clo b{display:block;font-family:Archivo,Inter,system-ui,sans-serif;font-size:15px;margin-bottom:3px}
+.clo small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+details.full{margin-top:26px;border:1px solid var(--line);border-radius:14px;padding:4px 20px}
+details.full summary{cursor:pointer;font-weight:600;padding:14px 0;font-size:16px}
+.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;padding-bottom:18px}
+.fx div{font-size:14px}
+.fx h4{margin:0 0 4px;font-family:Archivo,Inter,system-ui,sans-serif;font-size:15.5px}
+.fx p{margin:0;color:#2d3540}
+@media(max-width:520px){.hk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="syllabus">
+  <div class="wrap">
+    <h2>The syllabus at a glance: 25ECSE601 Physical AI</h2>
+    <p class="lede">Written in the KLE Tech chapter-wise format. No background in mechanics, electronics or control is assumed. It builds on what CSE students already know (programming, data structures, probability, machine learning) and on the same-semester courses on large language models, generative AI and agentic AI.</p>
+    <div class="course">
+      <div><small>Course code</small><strong>25ECSE601</strong></div>
+      <div><small>Semester</small><strong>VI, B.E. CSE</strong></div>
+      <div><small>L-T-P</small><strong>2-0-1</strong></div>
+      <div><small>Credits</small><strong>3</strong></div>
+      <div><small>Classroom</small><strong>30 hrs</strong></div>
+      <div><small>Lab</small><strong>14 × 2 hrs</strong></div>
+      <div><small>ISA / ESA</small><strong>50 / 50</strong></div>
+    </div>
+    <div class="hours">
+      <div class="hbar"><div style="width:40%;background:var(--u1)">Unit I · 12 hrs · Ch 1–3</div><div style="width:40%;background:var(--u2)">Unit II · 12 hrs · Ch 4–6</div><div style="width:20%;background:var(--u3)">Unit III · 6 · Ch 7–8</div></div>
+      <div class="hk"><span>The robot as a program; describing the world; seeing</span><span>Knowing where it is; planning; learning skills</span><span>Following instructions; reliability</span></div>
+    </div>
+    <h3 style="margin-top:32px;font-size:22px">What students will be able to do (course learning objectives)</h3>
+    <div class="clo">
+      <div><b>CLO 1</b>Describe a robot task as a computing problem and build it as software running on a simulated robot.<small>Ch 1 · POMDP, ROS 2</small></div>
+      <div><b>CLO 2</b>Write software that lets a robot map its surroundings and recognise and locate objects.<small>Ch 2–3 · transforms, vision models</small></div>
+      <div><b>CLO 3</b>Program a robot to work out where it is and plan routes and tasks despite uncertain information.<small>Ch 4–5 · filters, A*, RRT</small></div>
+      <div><b>CLO 4</b>Teach robot skills by trial and error and by human demonstration, and judge whether they will work on a real robot.<small>Ch 6 · reinforcement and imitation learning</small></div>
+      <div><b>CLO 5</b>Connect language and vision AI models to a robot safely, and make AI run fast on small onboard computers.<small>Ch 7–8 · LLM, VLA, edge AI</small></div>
+    </div>
+    <details class="full"><summary>Show the formal chapter-wise topics (syllabus wording)</summary><div class="fx" id="fx"></div></details>
+  </div>
+</section>
+
+<style>
+.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:26px}
+.slot{border:0;border-radius:8px;min-height:64px;color:#fff;font-weight:700;font-size:15px;display:flex;flex-direction:column;justify-content:space-between;padding:8px 6px;text-align:left}
+.slot small{font-weight:500;font-size:11.5px;opacity:.92;line-height:1.2}
+.slot[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.labd{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.labd h3{font-size:20px;margin-bottom:6px}
+.labd .meta{display:flex;flex-wrap:wrap;gap:6px;align-content:start;justify-content:flex-end}
+.labl{margin-top:20px;columns:2 360px;column-gap:28px;font-size:14.5px}
+.labl div{break-inside:avoid;padding:8px 0;border-bottom:1px solid var(--line)}
+.labl b{font-family:Archivo,Inter,system-ui,sans-serif}
+.labl i{font-style:normal;color:var(--mut);font-size:13px}
+@media(max-width:700px){.strip{grid-template-columns:repeat(7,minmax(0,1fr))}.slot small{display:none}.labd{grid-template-columns:minmax(0,1fr)}.labd .meta{justify-content:flex-start}}
+</style>
+<section class="band paper" id="labs">
+  <div class="wrap">
+    <h2>Fourteen lab sessions: every experiment is code with a measurable result</h2>
+    <p class="lede">Students first build and test everything in a simulator, a realistic virtual robot on a computer, then confirm it on the CSE Physical AI lab's own robots, arms and AI computers. Every experiment can be completed in simulation alone, so a hardware fault never stops a class. Tap a session.</p>
+    <div class="strip" id="strip"></div>
+    <div class="labd" id="labd" aria-live="polite"><div><h3 id="lbT"></h3><p id="lbD" style="margin:0;color:#2d3540"></p></div><div class="meta" id="lbM"></div></div>
+    <div class="labl" id="labl"></div>
+    <p style="font-size:14px;color:var(--mut);margin-top:16px">All software is free and open source: Ubuntu, ROS 2, Gazebo, MuJoCo, PyTorch, OpenCV, Open3D, Stable-Baselines3, LeRobot, ONNX Runtime.</p>
+  </div>
+</section>
+
+<style>
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:28px}
+.st{position:relative;padding:18px 10px 16px;text-align:center}
+.st::before{content:"";position:absolute;left:0;right:0;top:46px;height:4px;background:var(--cs)}
+.st:first-child::before{left:50%}.st:last-child::before{right:50%}
+.dot{position:relative;width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:#fff;border:4px solid var(--cs);display:grid;place-items:center;font-family:Archivo,Inter,system-ui,sans-serif;font-weight:800;color:var(--cs);font-size:15px}
+.st b{display:block;font-family:Archivo,Inter,system-ui,sans-serif;font-size:16px}
+.st span{font-size:13.5px;color:var(--mut);display:block}
+.st .tag{margin-top:8px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:22px}
+.pgrid>div{border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.pgrid ul{margin:6px 0 0;padding-left:18px}
+.ms{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin-top:6px}
+.ms b{white-space:nowrap;color:var(--cs)}
+@media(max-width:820px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}.st::before{display:none}.pgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="project">
+  <div class="wrap">
+    <h2>Course project: a warehouse robot that uses every chapter</h2>
+    <p class="lede">Teams of three to four build one robot assistant that takes an order in plain language, finds the right parcel on a shelf and delivers it. They build it in simulation and finish with a run on the lab's own robot. Teams may instead choose crop-row inspection on a farm or a mock hospital delivery, in simulation only and with no patient data.</p>
+    <div class="pipe">
+      <div class="st"><div class="dot">1</div><b>Understand</b><span>Reads the order; checks it is safe</span><span class="tag tc">Ch 7</span></div>
+      <div class="st"><div class="dot">2</div><b>See</b><span>Finds and locates the parcel</span><span class="tag tc">Ch 2–3</span></div>
+      <div class="st"><div class="dot">3</div><b>Locate</b><span>Knows where it is on the map</span><span class="tag tc">Ch 4</span></div>
+      <div class="st"><div class="dot">4</div><b>Plan</b><span>Chooses a route and recovers from mistakes</span><span class="tag tc">Ch 5</span></div>
+      <div class="st"><div class="dot">5</div><b>Act</b><span>Uses a skill it learned</span><span class="tag tc">Ch 6</span></div>
+      <div class="st"><div class="dot">6</div><b>Prove</b><span>Speed tests and automated checks</span><span class="tag tc">Ch 8</span></div>
+    </div>
+    <div class="pgrid">
+      <div><h3>What each team submits</h3><ul><li>Code in a shared repository, with automated tests</li><li>A four-page technical report in IEEE format</li><li>A three-minute video</li><li>A live demonstration, with an individual viva for every member</li></ul></div>
+      <div><h3>Milestones and marking</h3><div class="ms"><b>Week 6</b><span>One-page plan</span><b>Week 10</b><span>Complete system working in simulation</span><b>Week 13</b><span>Final demonstration</span></div><p style="margin:10px 0 0;font-size:14.5px;color:var(--mut)">Marked on how often the task succeeds, how safely the robot behaves (refusals, stops, recovery), code quality and testing, and each member's own understanding at the viva.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.flt button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 16px;font-weight:600;font-size:14.5px;min-height:44px}
+.flt button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.bm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;margin-top:16px}
+.uni{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column}
+.uni[hidden]{display:none}
+.uni a{font-family:Archivo,Inter,system-ui,sans-serif;font-weight:700;font-size:17px;color:var(--cs);text-decoration:none}
+.uni a:hover{text-decoration:underline}
+.uni .who{font-size:13px;color:var(--mut);margin:2px 0 10px}
+.uni dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:14.5px}
+.uni dt{font-weight:600;color:var(--mut);font-size:13px;padding-top:2px;white-space:nowrap}
+.uni dd{margin:0}
+.uni .take{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:14px;color:#1435c4}
+.pattern{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.pattern div{background:#fff;border-radius:12px;padding:16px;border-top:5px solid var(--cs);font-size:14.5px}
+.pattern b{display:block;font-family:Archivo,Inter,system-ui,sans-serif;font-size:16px;margin-bottom:4px}
+</style>
+<section class="band paper" id="benchmarks">
+  <div class="wrap">
+    <h2>Leading universities already teach it this way, inside computer science</h2>
+    <p class="lede">Eleven courses run by computer science departments in India, the USA, Hong Kong and Australia, with how each one is actually taught. The pattern is consistent: the robot is a platform for software, the entry requirement is programming and data structures rather than mechanics, and most marks come from code and projects.</p>
+    <div class="flt" id="flt" role="group" aria-label="Filter by region">
+      <button type="button" data-r="all" aria-pressed="true">All 11</button><button type="button" data-r="in" aria-pressed="false">India</button><button type="button" data-r="us" aria-pressed="false">USA</button><button type="button" data-r="ap" aria-pressed="false">Hong Kong and Australia</button>
+    </div>
+    <div class="bm" id="bm"></div>
+    <h3 style="margin-top:30px;font-size:22px">What they have in common, and how our syllabus follows it</h3>
+    <div class="pattern">
+      <div><b>Open to CS students without robotics background</b>Georgia Tech, Columbia and UW require data structures; Illinois and MIT say no prior robotics is needed. Ours assumes none either.</div>
+      <div><b>Marks come mainly from code and projects</b>Programming work and projects carry at least half the marks at UW, Cornell, Illinois, MIT and CMU. Ours has 11 coded labs and a team project.</div>
+      <div><b>Simulation first, real robots second</b>CUHK, MIT, Illinois and UW build in simulators before (or alongside) hardware. Ours is simulation-first with lab validation.</div>
+      <div><b>Their own teaching labs</b>Georgia Tech has had a lab just for CS 3630 in its College of Computing building; Illinois teaches in dedicated robotics lab rooms. This supports an independent CSE lab.</div>
+      <div><b>Learning and large AI models are now central</b>Cornell, CMU, CUHK and IIT Delhi teach learning from data and demonstrations; CUHK adds language and vision models. Ours covers both (Ch 6–7).</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.dec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.dec>div{border:2px solid var(--ink);border-radius:14px;padding:20px}
+.dec h3{font-size:20px;margin-bottom:8px}
+@media(max-width:820px){.dec{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="decision">
+  <div class="wrap">
+    <h2>What we ask the academic leadership to approve</h2>
+    <div class="dec">
+      <div><h3>1 · The CSE-framed syllabus</h3><p style="margin:0">Adopt 25ECSE601 Physical AI (2-0-1, 3 credits) as framed here: the robot treated as a device software commands, with depth in perception, planning, learning, language-driven AI and reliable systems.</p></div>
+      <div><h3>2 · An independent CSE Physical AI lab</h3><p style="margin:0">A dedicated lab owned by the CSE department and built simulation-first: GPU workstations plus a starter set of 2–3 mobile robots with laser scanners and cameras, 2 pairs of SO-101 teaching arms, 2–4 Jetson Orin Nano AI computers and one depth camera, expanded after the pilot.</p></div>
+      <div><h3>3 · Robotics faculty support for a fast pilot</h3><p style="margin:0">CSE faculty own and teach the course. Robotics faculty will help them understand the robotics context, tools and lab practice, so the pilot batch can be rolled out quickly and smoothly. All experiments are tried out before the semester begins.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.gl-in{margin-top:20px;width:min(100%,420px);font:16px Inter,system-ui,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.gl-in:focus{outline:3px solid var(--cs);outline-offset:1px}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:16px}
+.gl div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14.5px}
+.gl div[hidden]{display:none}
+.gl b{display:block;font-family:Archivo,Inter,system-ui,sans-serif;font-size:16px;margin-bottom:3px}
+.gl small{display:block;font-size:13px;color:var(--mut);margin-top:6px}
+</style>
+<section class="band paper" id="glossary">
+  <div class="wrap">
+    <h2>Glossary: the terms on this page, in plain English</h2>
+    <label for="glq" style="display:block;margin-top:14px;font-size:14px;color:var(--mut)">Search a term</label>
+    <input id="glq" class="gl-in" type="search" placeholder="e.g. ROS 2, simulator, LiDAR" autocomplete="off">
+    <div class="gl" id="gl"></div>
+    <p id="glNone" style="display:none;margin-top:12px;color:var(--mut)">No matching term. Try a shorter word.</p>
+  </div>
+</section>
+
+<style>
+.foot{background:var(--ink);color:#e9edf2;padding:36px max(5vw,16px)}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+.foot h3{color:#fff;font-size:20px}
+.foot p{margin:6px 0 0;font-size:14.5px;color:#c4ccd6}
+.foot a{color:#9fb4ff}
+@media(max-width:700px){.foot .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <div><h3>Dr. Rakesh P. Tapaskar</h3><p>Director, Center for Automation and Robotics Research (CARR Lab), Hubballi<br>Associate Professor, Department of Automation &amp; Robotics Engineering, KLE Technological University</p></div>
+    <div><h3>Contact</h3><p>dir_carr@kletech.ac.in<br>+91-9008065480<br><a href="https://rptapaskar.github.io" target="_blank" rel="noopener">rptapaskar.github.io</a></p><p style="margin-top:10px">Prepared for the academic leadership of KLE Technological University · December 2026</p></div>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* lens */
+const root=$("#lensRoot"),bR=$("#bRob"),bC=$("#bCs");
+const setLens=cs=>{root.classList.toggle("L-cs",cs);root.classList.toggle("L-rob",!cs);bC.setAttribute("aria-pressed",cs);bR.setAttribute("aria-pressed",!cs);document.querySelectorAll(".mk circle").forEach(c=>c.setAttribute("fill",cs?"#2148ff":"#f2541b"))};
+bR.onclick=()=>setLens(false);bC.onclick=()=>setLens(true);setLens(false);
+
+/* scenarios */
+const tabs=[...document.querySelectorAll("#scTabs button")];
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))});
+
+/* topic test */
+const chips=[...document.querySelectorAll(".chip")];
+const pick=c=>{chips.forEach(x=>x.setAttribute("aria-pressed",x===c));$("#dF").textContent=c.dataset.f;$("#dW").textContent=c.dataset.w;$("#dT").textContent=c.dataset.t;$("#dC").textContent=c.dataset.c};
+chips.forEach(c=>c.onclick=()=>pick(c));pick(chips[0]);
+
+/* chapters */
+const UC={1:"var(--u1)",2:"var(--u2)",3:"var(--u3)"};
+const CH=[
+ {u:1,t:"The robot as a program",s:"How software talks to a robot, real or simulated, and how many small programs work together in real time.",d:"Students see why acting in the physical world is harder than answering on a screen: delays, uncertainty and actions that cannot be undone. They write their first robot program and run it on a virtual robot.",k:["Agent–environment loop (POMDP)","Robot as a command interface","Feedback control as an algorithm","ROS 2 messaging and quality of service","Record and replay of sensor data","MuJoCo, Gazebo, Gymnasium"],lab:"Lab 1 · First robot program in a simulator. Lab 2 · Robot software as cooperating programs (ROS 2).",why:"Every robot-software role starts here: this is how industry robots are programmed."},
+ {u:1,t:"Describing the physical world in code",s:"How a robot keeps track of where things are: positions, maps and 3D shapes stored as data.",d:"Students represent positions and orientations with matrix maths, describe a robot as a tree of parts, and store maps and 3D scans in data structures that can be searched quickly.",k:["2D and 3D transforms, quaternions","Transform trees; URDF robot description","Occupancy grids, voxels, octrees","k-d trees and nearest-neighbour search","3D scene graphs","Memory and search-time trade-offs"],lab:"Lab 3 · Transforms and maps in code. Lab 5 · Locating an object in 3D.",why:"The same skills power AR/VR, games, drones, mapping apps and self-driving cars."},
+ {u:1,t:"Seeing",s:"How a robot recognises and locates objects with cameras and depth sensors, including objects it was never trained on.",d:"Students run modern vision models on a robot's live camera feed, track objects over time, and use depth data to find where each object is in 3D.",k:["Camera model and calibration","Object detection, tracking, segmentation","Open-vocabulary vision models","3D point-cloud processing (RANSAC, clustering, ICP)","Confidence and failure analysis"],lab:"Lab 4 · Vision on a robot camera stream. Lab 5 · From camera image to object position.",why:"Builds directly on the deep-learning courses CSE students already take."},
+ {u:2,t:"Knowing where it is",s:"How a robot combines imperfect sensor readings into a confident estimate of its own position.",d:"Students treat the robot's position as a probability and code the classic algorithms that update it as new readings arrive, then see how maps are built at the same time.",k:["Bayes filter","Kalman and extended Kalman filters","Particle filter and Monte Carlo localisation","Combining wheel and motion-sensor data","SLAM as graph optimisation"],lab:"Lab 6 · Position tracking on recorded robot data.",why:"Used in every self-driving car, drone and warehouse robot."},
+ {u:2,t:"Planning routes and tasks",s:"How a robot chooses a path and organises a job into steps, with fallbacks when something goes wrong.",d:"Students code route-finding algorithms, compare their speed and quality, and organise a multi-step job so the robot can recover from failures.",k:["Graph search: BFS, Dijkstra, A*","Sampling planners: PRM, RRT, RRT*","Collision checking","State machines and behaviour trees","Task planning with STRIPS/PDDL","Nav2 navigation stack"],lab:"Lab 7 · Route planning and task logic.",why:"Classic computer-science algorithms applied to a machine that moves."},
+ {u:2,t:"Learning skills",s:"How robots learn by trial and error and by copying human demonstrations, and why skills learned in simulation can fail on a real robot.",d:"Students train a skill with rewards, see how a poorly chosen reward produces unwanted behaviour, then train a skill from recorded demonstrations and test it honestly on new situations.",k:["Reinforcement learning, PPO","Reward design and reward hacking","Behaviour cloning, DAgger","Robot datasets (LeRobot), ACT, diffusion policies","Simulation-to-reality gap, domain randomisation"],lab:"Lab 8 · Learning by trial and error. Lab 9 · Learning from demonstrations.",why:"The fastest-moving area of Physical AI, and the one most linked to current AI research."},
+ {u:3,t:"Robots that follow instructions",s:"How language and vision AI models let a robot take orders in plain language, and how to stop them from doing anything unsafe.",d:"Students connect a large language model to the robot's skills, check every proposed action against rules before it runs, and study newer models that turn images and instructions directly into motion.",k:["Vision–language models","LLM planners and tool calling","Retrieval-augmented generation","Vision–language–action models (RT-2, OpenVLA, π0, SmolVLA)","Guardrails and human confirmation"],lab:"Lab 10 · A language-driven robot that refuses unsafe orders.",why:"Connects directly to the same-semester courses on LLMs and agentic AI."},
+ {u:3,t:"Making it reliable",s:"How to make the whole system fast, testable, safe and secure on a small onboard computer.",d:"Students shrink AI models to fit small computers, measure every delay in the see–decide–act cycle, add software safety checks, and test robot code automatically using recorded data.",k:["Latency budgets, real-time limits","ONNX, INT8 quantisation, TensorRT","Runtime monitors and safety shields","Testing on recorded data; automated CI","MLOps, security (SROS2), privacy"],lab:"Lab 11 · Fitting AI onto a Jetson computer.",why:"What separates a classroom demo from a product a company can deploy."}];
+const UN={1:"Unit I · 12 hrs",2:"Unit II · 12 hrs",3:"Unit III · 6 hrs"};
+let h="",lu=0;CH.forEach((c,i)=>{if(c.u!==lu){lu=c.u;h+=`<div class="uhd"><i style="background:${UC[c.u]}"></i>${UN[c.u]}</div>`}h+=`<button type="button" class="rung" data-i="${i}"><span class="n" style="background:${UC[c.u]}">Ch ${i+1}</span><span><b>${esc(c.t)}</b><span>${esc(c.s)}</span></span></button>`});
+$("#rungs").innerHTML=h;
+const rg=[...document.querySelectorAll(".rung")];
+const showC=i=>{const c=CH[i];rg.forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===i));$("#lpT").textContent="Chapter "+(i+1)+": "+c.t;$("#lpD").textContent=c.d;$("#lpTech").innerHTML=c.k.map(x=>`<span>${esc(x)}</span>`).join("");$("#lpLab").textContent=c.lab;$("#lpWhy").textContent=c.why};
+rg.forEach(b=>b.onclick=()=>showC(+b.dataset.i));showC(0);
+$("#fx").innerHTML=CH.map((c,i)=>`<div><h4>Ch ${i+1} · ${esc(c.t)} (${c.u===3?3:4} hrs)</h4><p>${esc(c.k.join("; "))}.</p></div>`).join("");
+
+/* labs */
+const X=[
+ ["Agent loop in a physics simulator","Connect a program to a virtual robot and run the basic see–decide–act loop; record what happens and measure how fast it runs.","Ch 1","Exercise",1,"var(--u1)","MuJoCo, Gymnasium","Simulator"],
+ ["Robot software as cooperating programs","Build small programs that pass messages to complete a fetch order; measure delays and test what happens when messages are lost.","Ch 1","Exercise",1,"var(--u1)","ROS 2","ROS 2"],
+ ["Positions and maps in code","Write the maths that tracks where each part of the robot is; build a map from laser readings; compare fast and slow ways of searching it.","Ch 2","Exercise",1,"var(--u1)","NumPy, TF2","Maps"],
+ ["Vision on a robot camera","Run a trained vision model on the robot camera to find and follow objects; measure its accuracy and speed.","Ch 3","Structured enquiry",1,"var(--u1)","PyTorch, OpenCV","Vision"],
+ ["Locating an object in 3D","Turn a depth-camera image into 3D points, find the table, separate the objects and report each one's position, checked against the simulator's true value.","Ch 2–3","Structured enquiry",1,"var(--u1)","Open3D","3D"],
+ ["Knowing where it is","Combine wheel and motion-sensor readings, then locate the robot on a map using probability-based filters; measure the error.","Ch 4","Structured enquiry",1,"var(--u2)","Kalman and particle filters","Position"],
+ ["Planning routes and tasks","Code two route-finding methods and compare them; then chain goals into a task with fallback steps when something fails.","Ch 5","Structured enquiry",1,"var(--u2)","A*, RRT, behaviour trees","Planning"],
+ ["Learning by trial and error","Train a skill with rewards; see how a badly chosen reward leads to unwanted shortcuts; test it under changed conditions.","Ch 6","Structured enquiry",1,"var(--u2)","Reinforcement learning (PPO)","Trial & error"],
+ ["Learning from demonstration","Train a skill from recorded human demonstrations and test it on new starting positions; record a few demonstrations on the lab’s SO-101 arm.","Ch 6","Structured enquiry",1,"var(--u2)","Imitation learning (LeRobot)","Demos"],
+ ["A language-driven robot","Connect a large language model to robot skills; check every command against rules before the robot moves; refuse unsafe requests and log every decision.","Ch 7","Open-ended",1,"var(--u3)","LLM, VLM, ROS 2","Language"],
+ ["Fitting AI on a small computer","Compress a vision model and compare its speed and accuracy on a laptop and a Jetson AI computer; check the full cycle meets its time limit.","Ch 8","Structured enquiry",1,"var(--u3)","ONNX, INT8, TensorRT","Edge AI"],
+ ["Course project","The warehouse robot assistant, using every chapter; demonstration and viva.","All","Open-ended",3,"#566170","Full system","Project"]];
+const slots=[];X.forEach((x,i)=>{for(let k=0;k<x[4];k++)slots.push(i)});
+$("#strip").innerHTML=slots.map((i,s)=>`<button type="button" class="slot" data-i="${i}" style="background:${X[i][5]}" aria-label="Session ${s+1}: ${esc(X[i][0])}">${s+1}<small>${esc(X[i][7])}</small></button>`).join("");
+const sb=[...$("#strip").children];
+const showX=i=>{const x=X[i];sb.forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===i));$("#lbT").textContent=(i<11?"Experiment "+(i+1)+": ":"")+x[0];$("#lbD").textContent=x[1];$("#lbM").innerHTML=`<span class="tag tc">${esc(x[2])}</span><span class="tag" style="background:var(--paper)">${esc(x[6])}</span><span class="tag" style="background:var(--paper)">${x[4]} session${x[4]>1?"s":""}</span>`};
+sb.forEach(b=>b.onclick=()=>showX(+b.dataset.i));showX(9);
+$("#labl").innerHTML=X.map((x,i)=>`<div><b>${i<11?i+1+". ":""}${esc(x[0])}</b> · <i>${esc(x[2])} · ${esc(x[6])}</i><br>${esc(x[1])}</div>`).join("");
+
+/* benchmarks */
+const B=[
+ {r:"in",n:"IIT Delhi COL778 Principles of Autonomous Systems",u:"https://homecse.iitd.ac.in/col778-principles-of-autonomous-systems/",w:"Department of Computer Science and Engineering · 4 credits (3-0-2)",f:"Lectures plus a weekly practical; theory paired with hands-on experiments and analysis.",p:"Software and simulation tools; programming assignments.",a:"Programming assignments with experiments and analysis.",e:"An AI or machine-learning course.",t:"Closest Indian match: planning, position estimation, reinforcement and imitation learning, maps, all taught by CSE."},
+ {r:"us",n:"Georgia Tech CS 3630 Introduction to Robotics and Perception",u:"https://dellaert.github.io/25F-3630/",w:"College of Computing · undergraduate",f:"Taught in modules around robots of increasing complexity, with an online textbook written for the course.",p:"Projects for each module on small robots and simulators, supported by a lab dedicated to the course.",a:"A project and a quiz for each module.",e:"Data structures and algorithms (the only formal prerequisite).",t:"First of a three-course robotics sequence offered by Computing."},
+ {r:"us",n:"Columbia COMS 4733 Computational Aspects of Robotics",u:"https://www.cs.columbia.edu/education/courses/course/COMSW4733-001/39644/",w:"Department of Computer Science · undergraduate and graduate",f:"Described by Columbia as an introduction to robotics from a computer-science perspective.",p:"Robot programming, sensors, world modelling and AI planning.",a:"Homework assignments; details on the course site.",e:"Data structures.",t:"States our central idea in its own course description."},
+ {r:"us",n:"UW CSE 478 Autonomous Robotics",u:"https://courses.cs.washington.edu/courses/cse478/26wi/",w:"Paul G. Allen School of CSE · undergraduate",f:"Project- and discussion-based, using autonomous vehicles as the running example.",p:"MuSHR rally car, in simulation and on real hardware; four group projects with resubmission allowed.",a:"Projects 40%, quizzes 30%, research-paper discussions 20%, final project 10%.",e:"Data structures (CSE 332).",t:"Students also propose research ideas from papers."},
+ {r:"us",n:"MIT 6.4210 Robotic Manipulation",u:"https://manipulation.csail.mit.edu/Fall2026/",w:"Electrical Engineering and Computer Science · undergraduate",f:"Homework builds, step by step, the software for a robot arm working in a cluttered kitchen-like scene.",p:"Python with the Drake toolbox; final project in cloud-based simulation.",a:"Assignments 40%; project proposal, report and video make up most of the rest.",e:"Basic linear algebra, probability, algorithms and neural networks; no prior robotics needed.",t:"All course materials are freely available online."},
+ {r:"us",n:"CMU 16-831 Introduction to Robot Learning",u:"https://16-831.github.io/fall25",w:"School of Computer Science (Robotics Institute)",f:"Lectures on machine, deep, visual and reinforcement learning applied to robot decision-making.",p:"Simulation, and moving skills from simulation to real robots.",a:"Four homework assignments and a team project with presentation and report.",e:"Teaches the machine-learning fundamentals it needs within the course.",t:"Covers imitation learning and simulation-to-reality transfer, as our Ch 6 does."},
+ {r:"us",n:"Cornell CS 4756 Robot Learning",u:"https://www.cs.cornell.edu/courses/cs4756/",w:"Department of Computer Science · undergraduate",f:"Lectures with frequent in-class group work.",p:"Six coding assignments (PyTorch) from imitation learning to perception.",a:"Assignments 50%, mid-term exam 20%, project 20%, participation 10%.",e:"Linear algebra, probability, Python and a machine-learning course.",t:"Final project reviewed by fellow students through a video."},
+ {r:"us",n:"Illinois CS 498 Robotics Team Project",u:"https://canvas.illinois.edu/courses/70702/assignments/syllabus",w:"Siebel School of Computing and Data Science",f:"Short lectures early on; most of the semester is a team project.",p:"F1TENTH autonomous race cars, or a humanoid robot trained in Isaac Sim.",a:"Labs and assignments 40%, final project 40%, quizzes 10%, peer review 10%.",e:"Programming; no prior robotics experience needed.",t:"Taught in dedicated robotics lab rooms."},
+ {r:"us",n:"UT Austin CS 391R Robot Learning",u:"https://www.cs.utexas.edu/~yukez/cs391r_fall2023/",w:"Department of Computer Science · graduate",f:"Lectures on robot perception and decision-making with modern machine learning.",p:"Assignments and a course project.",a:"Assignments and project.",e:"Data structures, Python, linear algebra, statistics, and AI/ML coursework.",t:"Treats the robot as an AI agent that learns from experience."},
+ {r:"ap",n:"CUHK AIST4050 Embodied Intelligence",u:"https://www.cse.cuhk.edu.hk/wp-content/uploads/academics/ug/Courses/AIST4050.pdf",w:"Department of Computer Science and Engineering · undergraduate, new",f:"Students build AI agents in simulators with virtual sensors and motors.",p:"MuJoCo, PyBullet and Isaac Gym; reinforcement learning, imitation learning, language and vision models.",a:"Coursework plus a written exam (about 40%).",e:"Undergraduates in CSE’s AI programme.",t:"The newest course here, and the closest in content to ours."},
+ {r:"ap",n:"ANU COMP4620/8620 Planning and Learning for Intelligent Robotics",u:"https://comp.anu.edu.au/courses/comp4620",w:"School of Computing · undergraduate and postgraduate",f:"Lectures, tutorials and drop-in help on how robots make decisions over time.",p:"Two assignments combining theory, problem-solving, programming and a live demonstration.",a:"Assignments 25% and 35%, final exam 40%.",e:"An introductory AI course.",t:"Topic changes yearly; the 2024 offering was titled Physical AI."}];
+const bm=$("#bm");
+bm.innerHTML=B.map(b=>`<article class="uni" data-r="${b.r}"><a href="${b.u}" target="_blank" rel="noopener">${esc(b.n)}</a><div class="who">${esc(b.w)}</div><dl><dt>Format</dt><dd>${esc(b.f)}</dd><dt>Hands-on</dt><dd>${esc(b.p)}</dd><dt>Marks</dt><dd>${esc(b.a)}</dd><dt>Entry</dt><dd>${esc(b.e)}</dd></dl><div class="take">${esc(b.t)}</div></article>`).join("");
+const fb=[...document.querySelectorAll("#flt button")];
+fb.forEach(b=>b.onclick=()=>{fb.forEach(x=>x.setAttribute("aria-pressed",x===b));document.querySelectorAll(".uni").forEach(u=>u.hidden=!(b.dataset.r==="all"||u.dataset.r===b.dataset.r))});
+
+/* glossary */
+const G=[
+ ["Physical AI","Artificial intelligence that senses and acts in the physical world through a machine, not only on a screen.",""],
+ ["Robot command interface (API)","The fixed set of commands software uses to read a robot's sensors and move it, much as an app uses a phone's camera without knowing its electronics.",""],
+ ["Simulator / digital twin","A physics-accurate virtual copy of a robot and its surroundings, where software is tested safely and at no hardware cost.","MuJoCo, Gazebo, Isaac Sim"],
+ ["ROS 2","The industry-standard software framework that lets many robot programs exchange messages in real time.","Robot Operating System 2"],
+ ["LiDAR","A spinning laser sensor that measures the distance to everything around the robot.",""],
+ ["Depth camera / point cloud","A camera that also measures distance; its output is thousands of 3D dots describing the shape of a scene.","RGB-D"],
+ ["State estimation","Combining imperfect sensor readings into a best guess of where the robot is and what is around it.","Kalman filter, particle filter"],
+ ["SLAM","Building a map of an unknown place while keeping track of the robot's position in it.","Simultaneous localisation and mapping"],
+ ["A* and RRT","Two classic algorithms that find a route from a start point to a goal.",""],
+ ["Behaviour tree","A structured way to organise a robot's job into steps, with fallbacks when a step fails.",""],
+ ["Reinforcement learning","Learning a skill by trial and error, guided by rewards for good outcomes.","PPO"],
+ ["Imitation learning","Learning a skill by copying recorded human demonstrations.","Behaviour cloning, DAgger"],
+ ["Simulation-to-reality gap","The difference between how well a skill works in a simulator and on a real robot.","Sim-to-real"],
+ ["Large language model (LLM)","AI that understands and writes text, as used in today's chat assistants.",""],
+ ["Vision–language model (VLM)","AI that can answer questions about images.",""],
+ ["Vision–language–action model (VLA)","AI that takes a camera image and a spoken or written instruction and outputs robot movements directly.","RT-2, OpenVLA, π0, SmolVLA"],
+ ["Guardrails","Software checks that stop an AI model's suggestion from being carried out if it is unsafe or impossible.",""],
+ ["Edge AI / quantisation","Running AI on a small computer inside the robot; quantisation shrinks a model so it runs faster with little loss of accuracy.","ONNX, INT8, TensorRT"],
+ ["Jetson Orin Nano","A small, low-power NVIDIA computer designed to run AI on robots.",""],
+ ["SO-101 arm","A low-cost, open-source robot arm widely used to teach robot learning.",""],
+ ["POMDP","The formal way of describing a decision problem in which the agent cannot see everything it needs to know.","Partially observable Markov decision process"],
+ ["Latency","The delay between the robot sensing something and acting on it.",""]];
+$("#gl").innerHTML=G.map(g=>`<div><b>${esc(g[0])}</b>${esc(g[1])}${g[2]?`<small>Also: ${esc(g[2])}</small>`:""}</div>`).join("");
+const gi=[...$("#gl").children];
+$("#glq").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();let n=0;gi.forEach(d=>{const ok=!q||d.textContent.toLowerCase().includes(q);d.hidden=!ok;if(ok)n++});$("#glNone").style.display=n?"none":"block"});
+
+/* nav */
+const secs=[...document.querySelectorAll("header[id],section[id]")];
+const links=[...document.querySelectorAll("#links a")];
+const onScroll=()=>{const y=scrollY+120;let cur=secs[0].id;secs.forEach(s=>{if(s.offsetTop<=y)cur=s.id});links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur));const hh=document.documentElement.scrollHeight-innerHeight;$("#prog").style.width=(hh>0?scrollY/hh*100:0)+"%"};
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+const go=d=>{const y=scrollY+130;let i=0;secs.forEach((s,j)=>{if(s.offsetTop<=y)i=j});secs[Math.max(0,Math.min(secs.length-1,i+d))].scrollIntoView({behavior:"smooth"})};
+addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,textarea"))return;if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();go(1)}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(-1)}else if(e.key==="l"||e.key==="L"){setLens(!root.classList.contains("L-cs"))}});
+$("#fsBtn").onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+}
+</script>
+</body>
+</html>
